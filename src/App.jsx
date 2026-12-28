@@ -61,6 +61,10 @@ export default function App() {
       setNotice("No se detectó MetaMask/Rabby en este navegador.");
     }
   };
+  const disconnectWallet = () => {
+    setWallet(null);
+    setNotice("Wallet desconectada de la vista.");
+  };
 
   const shortAddr = (addr) =>
     addr ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : "";
@@ -198,9 +202,14 @@ export default function App() {
           >
             + Lanzar Token
           </button>
-          <button style={styles.btnGhost} onClick={connectWallet}>
-            {wallet ? shortAddr(wallet) : "Connect Wallet"}
+                    <button
+            style={styles.btnGhost}
+            onClick={wallet ? disconnectWallet : connectWallet}
+            title={wallet ? "Clic para desconectar" : "Conectar wallet"}
+          >
+            {wallet ? `${shortAddr(wallet)} ✕` : "Connect Wallet"}
           </button>
+
         </div>
       </header>
 
