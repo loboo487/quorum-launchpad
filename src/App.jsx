@@ -1,4 +1,9 @@
 import React, { useState } from "react";
+import {
+  ensureGiwaSepoliaNetwork,
+  getGiwaDeploymentInfo,
+  GIWA_SEPOLIA_CHAIN_ID,
+} from "./ammoraClient";
 
 const INITIAL_TOKENS = [
   {
@@ -39,6 +44,8 @@ export default function App() {
   const [tokens, setTokens] = useState(INITIAL_TOKENS);
   const [selectedToken, setSelectedToken] = useState(null);
   const [notice, setNotice] = useState("");
+    const [giwaInfo, setGiwaInfo] = useState(null);
+
 
   // Form states
   const [name, setName] = useState("");
@@ -46,25 +53,31 @@ export default function App() {
   const [desc, setDesc] = useState("");
   const [emoji, setEmoji] = useState("🚀");
 
-  const connectWallet = async () => {
-    if (window.ethereum) {
-      try {
-        const accounts = await window.ethereum.request({
-          method: "eth_requestAccounts",
-        });
-        setWallet(accounts[0]);
-        setNotice("Wallet conectada correctamente.");
-      } catch {
-        setNotice("Conexión cancelada en la wallet.");
-      }
-    } else {
+   const connectWallet = async () => {
+    if (!window.ethereum) {
       setNotice("No se detectó MetaMask/Rabby en este navegador.");
+      return;
+    }
+
+    try {
+      await ensureGiwaSepoliaNetwork();
+      const accounts = await window.ethereum.request({
+        method: "eth_requestAccounts",
+      });
+      const info = getGiwaDeploymentInfo();
+      setWallet(accounts[0]);
+      setGiwaInfo(info);
+      setNotice(`Conectado en GIWA Sepolia (${GIWA_SEPOLIA_CHAIN_ID}).`);
+    } catch (err) {
+      setNotice(err?.message || "Conexión cancelada o red no compatible.");
     }
   };
   const disconnectWallet = () => {
     setWallet(null);
+    setGiwaInfo(null);
     setNotice("Wallet desconectada de la vista.");
   };
+
 
   const shortAddr = (addr) =>
     addr ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : "";
@@ -212,6 +225,13 @@ export default function App() {
 
         </div>
       </header>
+            {giwaInfo && (
+        <div style={{ fontSize: "12px", opacity: 0.85, marginBottom: "16px", textAlign: "center" }}>
+          Red: GIWA Sepolia ({giwaInfo.chainId}) · Protocolo v{giwaInfo.protocolVersion} ·
+          Factory: {shortAddr(giwaInfo.factory)}
+        </div>
+      )}
+
 
       <main style={styles.container}>
         <section style={{ marginBottom: "28px" }}>
