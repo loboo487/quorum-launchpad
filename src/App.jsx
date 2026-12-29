@@ -57,15 +57,25 @@ export default function App() {
   const [desc, setDesc] = useState("");
   const [emoji, setEmoji] = useState("🚀");
 
-     const connectWallet = async (preferredProvider = null) => {
+       const connectWallet = async (preferredProvider = null) => {
+    const rawCandidate =
+      preferredProvider && typeof preferredProvider.request === "function"
+        ? preferredProvider
+        : preferredProvider?.provider;
+
     const providers = getAvailableEvmProviders();
     setWalletOptions(providers);
 
-    const selectedProvider = preferredProvider || providers[0]?.provider;
-    if (!selectedProvider) {
-      setNotice("No se detectó una wallet EVM compatible en este navegador.");
+    const selectedProvider =
+      rawCandidate && typeof rawCandidate.request === "function"
+        ? rawCandidate
+        : providers[0]?.provider;
+
+    if (!selectedProvider || typeof selectedProvider.request !== "function") {
+      setNotice("El proveedor seleccionado no soporta eth_requestAccounts.");
       return;
     }
+
 
     try {
       const accounts = await selectedProvider.request({
