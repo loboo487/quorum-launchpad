@@ -44,11 +44,17 @@ export function getAvailableEvmProviders() {
   const list = [];
   const seen = new Set();
 
+    const seenKeys = new Set();
+
   const addProvider = (provider, label, rdns = "") => {
     if (!isEvmProvider(provider) || seen.has(provider)) return;
+    const normKey = (rdns || label).trim().toLowerCase();
+    if (seenKeys.has(normKey)) return;
     seen.add(provider);
+    seenKeys.add(normKey);
     list.push({ provider, label, rdns });
   };
+
 
   for (const entry of discoveredEip6963Providers) {
     addProvider(entry.provider, entry.info.name || "Wallet EVM", entry.info.rdns || "");
