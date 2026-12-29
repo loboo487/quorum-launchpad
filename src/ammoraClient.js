@@ -126,17 +126,18 @@ export async function ensureGiwaSepoliaNetwork(provider = null) {
     throw new Error("No se detectó una wallet EVM compatible en el navegador.");
   }
 
+  const targetHex = "0x164ee"; // 91342
   const currentChainId = normalizeChainIdHex(
     await target.request({ method: "eth_chainId" })
   );
-  if (currentChainId === GIWA_SEPOLIA_HEX_CHAIN_ID.toLowerCase()) {
+  if (currentChainId === targetHex) {
     return true;
   }
 
   try {
     await target.request({
       method: "wallet_switchEthereumChain",
-      params: [{ chainId: GIWA_SEPOLIA_HEX_CHAIN_ID }],
+      params: [{ chainId: targetHex }],
     });
     return true;
   } catch (err) {
@@ -144,39 +145,36 @@ export async function ensureGiwaSepoliaNetwork(provider = null) {
     const afterSwitchChainId = normalizeChainIdHex(
       await target.request({ method: "eth_chainId" }).catch(() => "")
     );
-    if (afterSwitchChainId === GIWA_SEPOLIA_HEX_CHAIN_ID.toLowerCase()) {
+    if (afterSwitchChainId === targetHex) {
       return true;
     }
 
-    if (code === 4902 || code === -32603 || !code) {
-      const chain = giwaSepoliaAutoRouteDeployment?.chain || {};
-      const sdkRpcs = chain.rpcUrls?.default?.http?.filter(Boolean) || [];
-      const rpcUrls = sdkRpcs.length ? sdkRpcs : GIWA_SEPOLIA_FALLBACK_RPC;
-
+    if (code === 4902 || code === -32603 || !code || err?.code === 400) {
       await target.request({
         method: "wallet_addEthereumChain",
         params: [
           {
-            chainId: GIWA_SEPOLIA_HEX_CHAIN_ID,
-            chainName: chain.name || "GIWA Sepolia",
-            nativeCurrency: chain.nativeCurrency || {
-              name: "Ether",
-              symbol: "ETH",
-              decimals: 18,
-            },
-            rpcUrls,
-            blockExplorerUrls: chain.blockExplorers?.default?.url
-              ? [chain.blockExplorers.default.url]
-              : ["https://sepolia-explorer.giwa.io"],
+            chainId: targetHex,
+            chainName: "GIWA Sepolia",
+            nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+            rpcUrls: ["https://sepolia-rpc.giwa.io"],
+            blockExplorerUrls: ["https://sepolia-explorer.giwa.io"],
           },
         ],
       });
-      return true;
+
+      const verifiedChainId = normalizeChainIdHex(
+        await target.request({ method: "eth_chainId" }).catch(() => "")
+      );
+      if (verifiedChainId === targetHex) {
+        return true;
+      }
     }
 
     throw new Error("Cambia tu wallet a GIWA Sepolia (Chain ID 91342) para continuar.");
   }
 }
+
 const GIWA_SEPOLIA_RPC_URL = "https://sepolia-rpc.giwa.io";
 
 export const giwaPublicClient = createPublicClient({
