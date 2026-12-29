@@ -100,6 +100,21 @@ export function getAvailableEvmProviders() {
   return list.sort((a, b) => priority(a) - priority(b));
 }
 
+const GIWA_SEPOLIA_FALLBACK_RPC = [
+  "https://sepolia-rpc.giwa.io",
+];
+
+function normalizeChainIdHex(chainId) {
+  if (typeof chainId === "number") {
+    return `0x${chainId.toString(16)}`.toLowerCase();
+  }
+  if (typeof chainId !== "string") return "";
+  const clean = chainId.trim().toLowerCase();
+  if (clean.startsWith("0x")) return clean;
+  const parsed = Number(clean);
+  return Number.isFinite(parsed) ? `0x${parsed.toString(16)}` : clean;
+}
+
 export async function ensureGiwaSepoliaNetwork(provider = null) {
   const target = isEvmProvider(provider)
     ? provider
@@ -109,8 +124,10 @@ export async function ensureGiwaSepoliaNetwork(provider = null) {
     throw new Error("No se detectó una wallet EVM compatible en el navegador.");
   }
 
-  const currentChainId = await target.request({ method: "eth_chainId" });
-  if (currentChainId?.toLowerCase() === GIWA_SEPOLIA_HEX_CHAIN_ID) {
+  const currentChainId = normalizeChainIdHex(
+    await target.request({ method: "eth_chainId" })
+  );
+  if (currentChainId === GIWA_SEPOLIA_HEX_CHAIN_ID.toLowerCase()) {
     return true;
   }
 
@@ -122,12 +139,17 @@ export async function ensureGiwaSepoliaNetwork(provider = null) {
     return true;
   } catch (err) {
     const code = err?.code ?? err?.data?.originalError?.code;
-    if (code === 4902) {
-      const chain = giwaSepoliaAutoRouteDeployment.chain;
-      const rpcUrls = chain.rpcUrls?.default?.http?.filter(Boolean) || [];
-      if (!rpcUrls.length) {
-        throw new Error("No hay RPC configurado para GIWA Sepolia.");
-      }
+    const afterSwitchChainId = normalizeChainIdHex(
+      await target.request({ method: "eth_chainId" }).catch(() => "")
+    );
+    if (afterSwitchChainId === GIWA_SEPOLIA_HEX_CHAIN_ID.toLowerCase()) {
+      return true;
+    }
+
+    if (code === 4902 || code === -32603 || !code) {
+      const chain = giwaSepoliaAutoRouteDeployment?.chain || {};
+      const sdkRpcs = chain.rpcUrls?.default?.http?.filter(Boolean) || [];
+      const rpcUrls = sdkRpcs.length ? sdkRpcs : GIWA_SEPOLIA_FALLBACK_RPC;
 
       await target.request({
         method: "wallet_addEthereumChain",
@@ -143,7 +165,7 @@ export async function ensureGiwaSepoliaNetwork(provider = null) {
             rpcUrls,
             blockExplorerUrls: chain.blockExplorers?.default?.url
               ? [chain.blockExplorers.default.url]
-              : [],
+              : ["https://sepolia-explorer.giwa.io"],
           },
         ],
       });
