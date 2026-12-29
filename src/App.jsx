@@ -501,9 +501,8 @@ export default function App() {
       ...prev,
     ]);
   }}
-/>
-
-        )}
+       
+        />
       </main>
 
       {selectedToken && (
