@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ensureGiwaSepoliaNetwork,
   getGiwaDeploymentInfo,
@@ -77,20 +77,31 @@ export default function App() {
     }
 
 
-    try {
-      const accounts = await selectedProvider.request({
-        method: "eth_requestAccounts",
-      });
-      await ensureGiwaSepoliaNetwork(selectedProvider);
-      const info = getGiwaDeploymentInfo();
+         try {
+        const accounts = await selectedProvider.request({
+          method: "eth_requestAccounts",
+        });
+        const connectedAddress = accounts?.[0];
+        if (!connectedAddress) return;
 
-      setWalletProvider(selectedProvider);
-      setWallet(accounts[0]);
-      setGiwaInfo(info);
-      setNotice(`Conectado en GIWA Sepolia (${GIWA_SEPOLIA_CHAIN_ID}).`);
-    } catch (err) {
-      setNotice(err?.message || "Conexión cancelada o red no compatible.");
-    }
+        setWalletProvider(selectedProvider);
+        setWallet(connectedAddress);
+
+        try {
+          await ensureGiwaSepoliaNetwork(selectedProvider);
+          const info = getGiwaDeploymentInfo();
+          setGiwaInfo(info);
+          setNotice(`Conectado en GIWA Sepolia (${GIWA_SEPOLIA_CHAIN_ID}).`);
+        } catch (netErr) {
+          setGiwaInfo(getGiwaDeploymentInfo());
+          setNotice(
+            netErr?.message ||
+              "Wallet conectada, pero cambia manualmente a GIWA Sepolia (91342)."
+          );
+        }
+      } catch (err) {
+        setNotice(err?.message || "Conexión cancelada o red no compatible.");
+      }
   };
 
   const disconnectWallet = () => {
@@ -100,6 +111,24 @@ export default function App() {
     setNotice("Wallet desconectada de la vista.");
   };
 
+ useEffect(() => {
+   if (!walletProvider?.on) return;
+
+   const handleAccountsChanged = (accs) => {
+     setWallet(accs?.[0] || null);
+   };
+   const handleChainChanged = () => {
+     setGiwaInfo(getGiwaDeploymentInfo());
+   };
+
+   walletProvider.on("accountsChanged", handleAccountsChanged);
+   walletProvider.on("chainChanged", handleChainChanged);
+
+   return () => {
+     walletProvider.removeListener?.("accountsChanged", handleAccountsChanged);
+     walletProvider.removeListener?.("chainChanged", handleChainChanged);
+   };
+ }, [walletProvider]);
 
 
   const shortAddr = (addr) =>
