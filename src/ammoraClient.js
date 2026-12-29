@@ -2,6 +2,8 @@ import {
   giwaSepoliaAutoRouteDeployment,
   giwaSepoliaTokenLockDeployment,
 } from "@ammora-protocol/sdk";
+import { createPublicClient, createWalletClient, custom, http, parseEther } from "viem";
+
 
 export const GIWA_SEPOLIA_CHAIN_ID = 91342;
 export const GIWA_SEPOLIA_HEX_CHAIN_ID = "0x164ee";
@@ -174,4 +176,38 @@ export async function ensureGiwaSepoliaNetwork(provider = null) {
 
     throw new Error("Cambia tu wallet a GIWA Sepolia (Chain ID 91342) para continuar.");
   }
+}
+const GIWA_SEPOLIA_RPC_URL = "https://sepolia-rpc.giwa.io";
+
+export const giwaPublicClient = createPublicClient({
+  chain: giwaSepoliaAutoRouteDeployment?.chain,
+  transport: http(GIWA_SEPOLIA_RPC_URL),
+});
+
+export function createGiwaWalletClient(provider) {
+  if (!provider || typeof provider.request !== "function") {
+    throw new Error("No hay un proveedor EVM activo para firmar.");
+  }
+  return createWalletClient({
+    chain: giwaSepoliaAutoRouteDeployment?.chain,
+    transport: custom(provider),
+  });
+}
+
+export function parseEthAmount(amount) {
+  const clean = String(amount ?? "").trim();
+  if (!clean || Number(clean) <= 0) {
+    throw new Error("Ingresa un monto mayor que 0.");
+  }
+  return parseEther(clean);
+}
+
+export function getGiwaLaunchContracts() {
+  const info = getGiwaDeploymentInfo();
+  return {
+    factory: info.factory,
+    configRegistry: info.configRegistry,
+    tokenLock: info.tokenLock,
+    protocolVersion: info.protocolVersion,
+  };
 }
