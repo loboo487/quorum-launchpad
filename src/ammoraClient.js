@@ -4,15 +4,11 @@ import {
 } from "@ammora-protocol/sdk";
 
 export const GIWA_SEPOLIA_CHAIN_ID = 91342;
-export const GIWA_SEPOLIA_HEX_CHAIN_ID = "0x164ee"; // 91342 en hexadecimal
+export const GIWA_SEPOLIA_HEX_CHAIN_ID = "0x164ee";
+
+const deployment = giwaSepoliaAutoRouteDeployment;
 
 export function getGiwaDeploymentInfo() {
-  const deployment = giwaSepoliaAutoRouteDeployment;
-
-  if (deployment.chain.id !== GIWA_SEPOLIA_CHAIN_ID) {
-    throw new Error("Se requiere la red GIWA Sepolia (Chain ID 91342).");
-  }
-
   return {
     chainId: deployment.chain.id,
     protocolVersion: deployment.contracts.launch.protocolVersion,
@@ -22,30 +18,112 @@ export function getGiwaDeploymentInfo() {
   };
 }
 
-export async function ensureGiwaSepoliaNetwork() {
-  if (!window.ethereum) {
-    throw new Error("No se detectó una wallet EVM en el navegador.");
+const discoveredEip6963Providers = [];
+
+if (typeof window !== "undefined") {
+  window.addEventListener("eip6963:announceProvider", (event) => {
+    const detail = event?.detail;
+    if (!detail?.provider || !detail?.info?.rdns) return;
+    const exists = discoveredEip6963Providers.some(
+      (item) => item.info.rdns === detail.info.rdns || item.provider === detail.provider
+    );
+    if (!exists) {
+      discoveredEip6963Providers.push(detail);
+    }
+  });
+  window.dispatchEvent(new Event("eip6963:requestProvider"));
+}
+
+function isEvmProvider(provider) {
+  return Boolean(provider && typeof provider.request === "function");
+}
+
+export function getAvailableEvmProviders() {
+  if (typeof window === "undefined") return [];
+
+  const list = [];
+  const seen = new Set();
+
+  const addProvider = (provider, label, rdns = "") => {
+    if (!isEvmProvider(provider) || seen.has(provider)) return;
+    seen.add(provider);
+    list.push({ provider, label, rdns });
+  };
+
+  for (const entry of discoveredEip6963Providers) {
+    addProvider(entry.provider, entry.info.name || "Wallet EVM", entry.info.rdns || "");
   }
 
-  const currentChainId = await window.ethereum.request({ method: "eth_chainId" });
+  const injectedList = Array.isArray(window.ethereum?.providers)
+    ? window.ethereum.providers
+    : [];
+
+  for (const prov of injectedList) {
+    const label = prov?.isRabby
+      ? "Rabby Wallet"
+      : prov?.isMetaMask
+        ? "MetaMask"
+        : prov?.isOkxWallet || prov?.isOKExWallet
+          ? "OKX Wallet"
+          : prov?.isBitKeep || prov?.isBitgetWallet
+            ? "Bitget Wallet"
+            : "Injected EVM";
+    addProvider(prov, label);
+  }
+
+  if (window.ethereum) {
+    const label = window.ethereum?.isRabby
+      ? "Rabby Wallet"
+      : window.ethereum?.isMetaMask
+        ? "MetaMask"
+        : window.ethereum?.isOkxWallet || window.ethereum?.isOKExWallet
+          ? "OKX Wallet"
+          : "Browser Wallet";
+    addProvider(window.ethereum, label);
+  }
+
+  const priority = (item) => {
+    const key = `${item.label} ${item.rdns}`.toLowerCase();
+    if (key.includes("rabby")) return 0;
+    if (key.includes("metamask")) return 1;
+    if (key.includes("okx")) return 2;
+    if (key.includes("bitget")) return 3;
+    return 10;
+  };
+
+  return list.sort((a, b) => priority(a) - priority(b));
+}
+
+export async function ensureGiwaSepoliaNetwork(provider = null) {
+  const target = isEvmProvider(provider)
+    ? provider
+    : getAvailableEvmProviders()[0]?.provider;
+
+  if (!target) {
+    throw new Error("No se detectó una wallet EVM compatible en el navegador.");
+  }
+
+  const currentChainId = await target.request({ method: "eth_chainId" });
   if (currentChainId?.toLowerCase() === GIWA_SEPOLIA_HEX_CHAIN_ID) {
     return true;
   }
 
   try {
-    await window.ethereum.request({
+    await target.request({
       method: "wallet_switchEthereumChain",
       params: [{ chainId: GIWA_SEPOLIA_HEX_CHAIN_ID }],
     });
     return true;
   } catch (err) {
-    // 4902 = la red aún no está agregada en la wallet
-    if (err?.code === 4902) {
+    const code = err?.code ?? err?.data?.originalError?.code;
+    if (code === 4902) {
       const chain = giwaSepoliaAutoRouteDeployment.chain;
-      const rpcUrl = chain.rpcUrls?.default?.http?.[0];
-      const blockExplorer = chain.blockExplorers?.default?.url;
+      const rpcUrls = chain.rpcUrls?.default?.http?.filter(Boolean) || [];
+      if (!rpcUrls.length) {
+        throw new Error("No hay RPC configurado para GIWA Sepolia.");
+      }
 
-      await window.ethereum.request({
+      await target.request({
         method: "wallet_addEthereumChain",
         params: [
           {
@@ -56,8 +134,10 @@ export async function ensureGiwaSepoliaNetwork() {
               symbol: "ETH",
               decimals: 18,
             },
-            rpcUrls: rpcUrl ? [rpcUrl] : [],
-            blockExplorerUrls: blockExplorer ? [blockExplorer] : [],
+            rpcUrls,
+            blockExplorerUrls: chain.blockExplorers?.default?.url
+              ? [chain.blockExplorers.default.url]
+              : [],
           },
         ],
       });
@@ -67,4 +147,3 @@ export async function ensureGiwaSepoliaNetwork() {
     throw new Error("Cambia tu wallet a GIWA Sepolia (Chain ID 91342) para continuar.");
   }
 }
-
