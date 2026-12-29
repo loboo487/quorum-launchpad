@@ -7,6 +7,7 @@ import {
   getGiwaLaunchContracts,
   GIWA_SEPOLIA_CHAIN_ID,
 } from "./ammoraClient";
+import QuickLaunchForm from "./QuickLaunchForm";
 
 
 const INITIAL_TOKENS = [
@@ -478,61 +479,30 @@ export default function App() {
               gap: "16px",
             }}
           >
-            <h2 style={{ margin: 0, fontSize: "22px" }}>Crear nueva memecoin</h2>
-            <div>
-              <label style={{ display: "block", fontSize: "13px", color: "#9aa6b8", marginBottom: "6px" }}>
-                Nombre del token
-              </label>
-              <input
-                style={styles.input}
-                placeholder="Ej. Quorum Doge"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-            <div style={{ display: "flex", gap: "12px" }}>
-              <div style={{ flex: 2 }}>
-                <label style={{ display: "block", fontSize: "13px", color: "#9aa6b8", marginBottom: "6px" }}>
-                  Ticker / Símbolo
-                </label>
-                <input
-                  style={styles.input}
-                  placeholder="Ej. QDOGE"
-                  value={ticker}
-                  onChange={(e) => setTicker(e.target.value)}
-                />
-              </div>
-              <div style={{ flex: 1 }}>
-                <label style={{ display: "block", fontSize: "13px", color: "#9aa6b8", marginBottom: "6px" }}>
-                  Emoji / Logo
-                </label>
-                <input
-                  style={styles.input}
-                  value={emoji}
-                  onChange={(e) => setEmoji(e.target.value)}
-                />
-              </div>
-            </div>
-            <div>
-              <label style={{ display: "block", fontSize: "13px", color: "#9aa6b8", marginBottom: "6px" }}>
-                Descripción
-              </label>
-              <textarea
-                style={{ ...styles.input, minHeight: "90px", resize: "vertical" }}
-                placeholder="Cuenta la historia de tu memecoin..."
-                value={desc}
-                onChange={(e) => setDesc(e.target.value)}
-              />
-            </div>
-            <button type="submit" style={styles.btnPrimary}>
-              Lanzar token (vista previa)
-            </button>
-            <p style={{ fontSize: "12px", color: "#6f7c8e", margin: 0 }}>
-              Nota: esta versión es la interfaz frontend. Para que el volumen
-              cuente en la tabla de Ammora, el siguiente paso es conectar el
-              smart contract/SDK oficial del Ammora Builder Program.
-            </p>
-          </form>
+            <QuickLaunchForm
+  onCreateToken={(nuevoToken) => {
+    setTokens((prev) => [
+      {
+        id: Date.now(),
+        name: nuevoToken.name,
+        ticker: nuevoToken.ticker,
+        desc: nuevoToken.description,
+        mcap: `$${Number(nuevoToken.fdv || 0).toLocaleString()} USD`,
+        progress: 0,
+        holders: 1,
+        image: nuevoToken.logo || nuevoToken.emoji,
+        logo: nuevoToken.logo,
+        emoji: nuevoToken.emoji,
+        category: nuevoToken.category,
+        maxSupply: nuevoToken.maxSupply,
+        fdv: nuevoToken.fdv,
+        price: nuevoToken.price,
+      },
+      ...prev,
+    ]);
+  }}
+/>
+
         )}
       </main>
 
