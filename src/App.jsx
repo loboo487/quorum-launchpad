@@ -53,17 +53,17 @@ export default function App() {
   const [desc, setDesc] = useState("");
   const [emoji, setEmoji] = useState("🚀");
 
-   const connectWallet = async () => {
+     const connectWallet = async () => {
     if (!window.ethereum) {
       setNotice("No se detectó MetaMask/Rabby en este navegador.");
       return;
     }
 
     try {
-      await ensureGiwaSepoliaNetwork();
       const accounts = await window.ethereum.request({
         method: "eth_requestAccounts",
       });
+      await ensureGiwaSepoliaNetwork();
       const info = getGiwaDeploymentInfo();
       setWallet(accounts[0]);
       setGiwaInfo(info);
@@ -72,6 +72,7 @@ export default function App() {
       setNotice(err?.message || "Conexión cancelada o red no compatible.");
     }
   };
+
   const disconnectWallet = () => {
     setWallet(null);
     setGiwaInfo(null);
