@@ -177,8 +177,22 @@ export async function ensureGiwaSepoliaNetwork(provider = null) {
 
 const GIWA_SEPOLIA_RPC_URL = "https://sepolia-rpc.giwa.io";
 
+export const giwaSepoliaChain = {
+  id: GIWA_SEPOLIA_CHAIN_ID,
+  name: "GIWA Sepolia",
+  nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+  rpcUrls: {
+    default: { http: [GIWA_SEPOLIA_RPC_URL] },
+    public: { http: [GIWA_SEPOLIA_RPC_URL] },
+  },
+  blockExplorers: {
+    default: { name: "GIWA Sepolia Explorer", url: "https://sepolia-explorer.giwa.io" },
+  },
+  testnet: true,
+};
+
 export const giwaPublicClient = createPublicClient({
-  chain: giwaSepoliaAutoRouteDeployment?.chain,
+  chain: giwaSepoliaChain,
   transport: http(GIWA_SEPOLIA_RPC_URL),
 });
 
@@ -187,10 +201,11 @@ export function createGiwaWalletClient(provider) {
     throw new Error("No hay un proveedor EVM activo para firmar.");
   }
   return createWalletClient({
-    chain: giwaSepoliaAutoRouteDeployment?.chain,
+    chain: giwaSepoliaChain,
     transport: custom(provider),
   });
 }
+
 
 export function parseEthAmount(amount) {
   const clean = String(amount ?? "").trim();
