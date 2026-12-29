@@ -3,8 +3,11 @@ import {
   ensureGiwaSepoliaNetwork,
   getGiwaDeploymentInfo,
   getAvailableEvmProviders,
+  createGiwaWalletClient,
+  getGiwaLaunchContracts,
   GIWA_SEPOLIA_CHAIN_ID,
 } from "./ammoraClient";
+
 
 const INITIAL_TOKENS = [
   {
@@ -156,6 +159,38 @@ export default function App() {
     setDesc("");
     setTab("explore");
     setNotice(`¡Token $${newToken.ticker} creado en la interfaz de QUORUM!`);
+  };
+  const handleTrade = async (token, side) => {
+    if (!token) return;
+
+    if (!wallet || !walletProvider) {
+      await connectWallet();
+      return;
+    }
+
+    try {
+      await ensureGiwaSepoliaNetwork(walletProvider);
+
+      const tokenAddress =
+        token.address || token.tokenAddress || token.contractAddress;
+      if (!tokenAddress) {
+        setNotice(
+          `Simulación: orden de ${side === "buy" ? "compra" : "venta"} para $${token.ticker} (sin contrato on-chain aún).`
+        );
+        setSelectedToken(null);
+        return;
+      }
+
+      const walletClient = createGiwaWalletClient(walletProvider);
+      const { factory } = getGiwaLaunchContracts();
+
+      setNotice(
+        `Listo para ${side === "buy" ? "comprar" : "vender"} $${token.ticker} en GIWA Sepolia (factory ${shortAddr(factory)}). Falta el ABI/método del contrato.`
+      );
+      setSelectedToken(null);
+    } catch (err) {
+      setNotice(err?.message || "No se pudo preparar la orden en GIWA Sepolia.");
+    }
   };
 
   const styles = {
