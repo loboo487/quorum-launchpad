@@ -470,15 +470,7 @@ export default function App() {
         )}
 
         {tab === "launch" && (
-          <form
-            onSubmit={handleLaunch}
-            style={{
-              ...styles.card,
-              maxWidth: "540px",
-              padding: "24px",
-              gap: "16px",
-            }}
-          >
+          
             <QuickLaunchForm
   onCreateToken={(nuevoToken) => {
     setTokens((prev) => [
@@ -503,6 +495,7 @@ export default function App() {
   }}
        
         />
+      )}
       </main>
 
       {selectedToken && (
