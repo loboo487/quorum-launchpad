@@ -570,27 +570,18 @@ export default function App() {
             </p>
             <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
               <button
-                style={{ ...styles.btnPrimary, flex: 1 }}
-                onClick={() => {
-                  setNotice(
-                    `Simulación: orden de compra para $${selectedToken.ticker} (conecta el contrato de Ammora para operar on-chain).`
-                  );
-                  setSelectedToken(null);
-                }}
-              >
-                Comprar
-              </button>
-              <button
-                style={{ ...styles.btnGhost, flex: 1 }}
-                onClick={() => {
-                  setNotice(
-                    `Simulación: orden de venta para $${selectedToken.ticker}.`
-                  );
-                  setSelectedToken(null);
-                }}
-              >
-                Vender
-              </button>
+  style={{ ...styles.btnPrimary, flex: 1 }}
+  onClick={() => handleTrade(selectedToken, "buy")}
+>
+  Comprar
+</button>
+<button
+  style={{ ...styles.btnGhost, flex: 1 }}
+  onClick={() => handleTrade(selectedToken, "sell")}
+>
+  Vender
+</button>
+
             </div>
           </div>
         </div>
