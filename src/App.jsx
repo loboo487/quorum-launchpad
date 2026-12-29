@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   ensureGiwaSepoliaNetwork,
   getGiwaDeploymentInfo,
+  getAvailableEvmProviders,
   GIWA_SEPOLIA_CHAIN_ID,
 } from "./ammoraClient";
 
@@ -45,6 +46,9 @@ export default function App() {
   const [selectedToken, setSelectedToken] = useState(null);
   const [notice, setNotice] = useState("");
     const [giwaInfo, setGiwaInfo] = useState(null);
+    const [walletProvider, setWalletProvider] = useState(null);
+  const [walletOptions, setWalletOptions] = useState([]);
+
 
 
   // Form states
@@ -53,18 +57,24 @@ export default function App() {
   const [desc, setDesc] = useState("");
   const [emoji, setEmoji] = useState("🚀");
 
-     const connectWallet = async () => {
-    if (!window.ethereum) {
-      setNotice("No se detectó MetaMask/Rabby en este navegador.");
+     const connectWallet = async (preferredProvider = null) => {
+    const providers = getAvailableEvmProviders();
+    setWalletOptions(providers);
+
+    const selectedProvider = preferredProvider || providers[0]?.provider;
+    if (!selectedProvider) {
+      setNotice("No se detectó una wallet EVM compatible en este navegador.");
       return;
     }
 
     try {
-      const accounts = await window.ethereum.request({
+      const accounts = await selectedProvider.request({
         method: "eth_requestAccounts",
       });
-      await ensureGiwaSepoliaNetwork();
+      await ensureGiwaSepoliaNetwork(selectedProvider);
       const info = getGiwaDeploymentInfo();
+
+      setWalletProvider(selectedProvider);
       setWallet(accounts[0]);
       setGiwaInfo(info);
       setNotice(`Conectado en GIWA Sepolia (${GIWA_SEPOLIA_CHAIN_ID}).`);
@@ -75,9 +85,11 @@ export default function App() {
 
   const disconnectWallet = () => {
     setWallet(null);
+    setWalletProvider(null);
     setGiwaInfo(null);
     setNotice("Wallet desconectada de la vista.");
   };
+
 
 
   const shortAddr = (addr) =>
@@ -232,6 +244,21 @@ export default function App() {
           Factory: {shortAddr(giwaInfo.factory)}
         </div>
       )}
+          {walletOptions.length > 1 && !wallet && (
+        <div style={{ display: "flex", gap: "8px", justifyContent: "center", marginBottom: "12px", flexWrap: "wrap" }}>
+          {walletOptions.map((item, idx) => (
+            <button
+              key={`${item.label}-${idx}`}
+              type="button"
+              style={styles.btnGhost}
+              onClick={() => connectWallet(item.provider)}
+            >
+              Usar {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+
 
 
       <main style={styles.container}>
