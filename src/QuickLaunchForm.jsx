@@ -36,6 +36,7 @@ const TEMPLATES = [
     icon: "🏛️",
     desc: "Staking with rewards, a community airdrop and holder governance: stakers vote and the DAO owns the launch.",
     bullets: [
+      "Bonding-curve launch, trading opens at your price.",
       "Governance-first launch with community treasury.",
       "Holder voting on parameters and upgrades.",
       "Transparent fee split between treasury and stakers.",
@@ -57,7 +58,7 @@ const TEMPLATES = [
 ];
 
 const parseNum = (v) => {
-  const cleaned = String(v ?? "").replace(/,/g, "").trim();
+  const cleaned = String(v ?? "").replace(/[$,\s]/g, "").trim();
   const n = Number(cleaned);
   return Number.isFinite(n) ? n : 0;
 };
@@ -69,17 +70,15 @@ const formatCommas = (n) => {
 
 export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
   const [step, setStep] = useState("pick"); // "pick" | "form"
-  const [selectedId, setSelectedId] = useState("MEME");
+  const [selectedId, setSelectedId] = useState("DAO");
 
-  const [name, setName] = useState("SPICY");
-  const [ticker, setTicker] = useState("SPICY");
-  const [emoji, setEmoji] = useState("🌶️");
+  const [name, setName] = useState("");
+  const [ticker, setTicker] = useState("");
   const [logo, setLogo] = useState("");
 
   const [maxSupplyText, setMaxSupplyText] = useState("1,000,000,000");
-  const [mode, setMode] = useState("price"); // "price" | "fdv"
-  const [metricText, setMetricText] = useState("0.1");
-  const [description, setDescription] = useState("");
+  const [mode, setMode] = useState("fdv"); // "fdv" | "price"
+  const [metricText, setMetricText] = useState("");
   const [error, setError] = useState("");
 
   const tpl = useMemo(
@@ -90,18 +89,32 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
   const { supply, price, fdv } = useMemo(() => {
     const s = Math.max(0, parseNum(maxSupplyText));
     const m = Math.max(0, parseNum(metricText));
-    if (mode === "price") {
-      return { supply: s, price: m, fdv: s * m };
+    if (mode === "fdv") {
+      return { supply: s, price: s > 0 ? m / s : 0, fdv: m };
     }
-    return { supply: s, price: s > 0 ? m / s : 0, fdv: m };
+    return { supply: s, price: m, fdv: s * m };
   }, [maxSupplyText, metricText, mode]);
+
+  const resetForm = () => {
+    setName("");
+    setTicker("");
+    setLogo("");
+    setMaxSupplyText("1,000,000,000");
+    setMode("fdv");
+    setMetricText("");
+    setError("");
+  };
 
   const switchMode = (nextMode) => {
     if (nextMode === mode) return;
+    if (!metricText.trim()) {
+      setMode(nextMode);
+      return;
+    }
     if (nextMode === "fdv") {
-      setMetricText(fdv ? String(Math.round(fdv)) : "0");
+      setMetricText(fdv ? String(Math.round(fdv)) : "");
     } else {
-      setMetricText(price ? String(Number(price.toFixed(6))) : "0");
+      setMetricText(price ? String(Number(price.toFixed(6))) : "");
     }
     setMode(nextMode);
   };
@@ -122,7 +135,12 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     const cleanName = name.trim();
-    const cleanTicker = ticker.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    const cleanTicker = ticker
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "")
+      .slice(0, 5);
+
     if (!cleanName || !cleanTicker) {
       setError("Completa Name y Ticker.");
       return;
@@ -133,13 +151,16 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
       name: cleanName,
       ticker: cleanTicker,
       category: tpl.id,
-      emoji: emoji.trim() || "🪙",
+      emoji: "🪙",
       logo: logo || "",
       maxSupply: supply || 1_000_000_000,
       price,
       fdv,
-      description: description.trim() || tpl.desc,
+      description: tpl.desc,
     });
+
+    resetForm();
+    setStep("pick");
     onSuccess?.();
   };
 
@@ -150,13 +171,9 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
         <div style={s.header}>
           <div style={s.titleGroup}>
             <span style={s.boltBadge}>{step === "pick" ? "⚡" : tpl.icon}</span>
-            <div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: "8px", flexWrap: "wrap" }}>
-                <h2 style={s.title}>Quick launch</h2>
-                {step === "form" && (
-                  <span style={s.tplTag}>· {tpl.title} template</span>
-                )}
-              </div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: "8px", flexWrap: "wrap" }}>
+              <h2 style={s.title}>Quick launch</h2>
+              {step === "form" && <span style={s.tplTag}>· {tpl.title} template</span>}
             </div>
           </div>
           {onClose && (
@@ -181,6 +198,7 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
                   type="button"
                   onClick={() => {
                     setSelectedId(item.id);
+                    resetForm();
                     setStep("form");
                   }}
                   style={s.tplCard}
@@ -220,8 +238,21 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
                     </>
                   ) : (
                     <label style={s.logoUploadLabel}>
-                      <span style={{ fontSize: "28px" }}>{emoji || "🪙"}</span>
-                      <span style={{ fontSize: "11px", color: "#9ca3af" }}>Subir</span>
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#9ca3af"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="3" y="3" width="18" height="18" rx="4" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <path d="m21 15-5-5L5 21" />
+                      </svg>
+                      <span style={{ fontSize: "12px", color: "#9ca3af" }}>Add image</span>
                       <input type="file" accept="image/*" onChange={handleFile} style={{ display: "none" }} />
                     </label>
                   )}
@@ -237,7 +268,7 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
                     style={s.input}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="SPICY"
+                    placeholder="Kenomic Token"
                   />
                 </label>
 
@@ -246,16 +277,18 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
                     Ticker <span style={s.req}>*</span>
                   </span>
                   <input
-                    style={{ ...s.input, maxWidth: "180px" }}
+                    style={{ ...s.input, maxWidth: "170px" }}
                     value={ticker}
-                    maxLength={6}
-                    onChange={(e) => setTicker(e.target.value.toUpperCase())}
-                    placeholder="SPICY"
+                    maxLength={5}
+                    onChange={(e) => setTicker(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+                    placeholder="KENI"
                   />
-                  <span style={s.hint}>Letters and numbers, up to 6.</span>
+                  <span style={s.hint}>Letters and numbers, up to 5.</span>
                 </label>
               </div>
             </div>
+
+            <span style={s.hint}>The logo is optional: add it now or later.</span>
 
             <label style={s.field}>
               <span style={s.label}>
@@ -273,7 +306,7 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
             <div style={s.field}>
               <div style={s.metricHeader}>
                 <span style={s.label}>
-                  {mode === "price" ? "Price per token" : "FDV at launch"}{" "}
+                  {mode === "fdv" ? "FDV at launch" : "Price per token"}{" "}
                   <span style={s.req}>*</span>
                 </span>
                 <div style={s.segWrap}>
@@ -297,13 +330,18 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
                 style={s.input}
                 value={metricText}
                 onChange={(e) => setMetricText(e.target.value)}
-                placeholder={mode === "price" ? "0.1" : "100,000,000"}
+                placeholder={mode === "fdv" ? "$1,000,000" : "0.001"}
               />
-              <span style={s.calcText}>
-                {mode === "price"
-                  ? `FDV at launch: $${fdv.toLocaleString("en-US", { maximumFractionDigits: 0 })}`
-                  : `Price per token: $${price.toLocaleString("en-US", { maximumFractionDigits: 6 })}`}
+              <span style={s.hint}>
+                Give the price or the FDV; the other is derived (FDV = supply × price).
               </span>
+              {metricText.trim() !== "" && (
+                <span style={s.calcText}>
+                  {mode === "fdv"
+                    ? `Derived price: $${price.toLocaleString("en-US", { maximumFractionDigits: 6 })}`
+                    : `Derived FDV: $${fdv.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
+                </span>
+              )}
             </div>
 
             <div style={s.infoBox}>
@@ -319,7 +357,14 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
             {error && <div style={s.error}>{error}</div>}
 
             <div style={s.actions}>
-              <button type="button" onClick={() => setStep("pick")} style={s.backBtn}>
+              <button
+                type="button"
+                onClick={() => {
+                  setError("");
+                  setStep("pick");
+                }}
+                style={s.backBtn}
+              >
                 Back
               </button>
               <button type="submit" style={s.launchBtn}>
@@ -403,16 +448,16 @@ const s = {
     fontWeight: 600,
     cursor: "pointer",
   },
-  form: { display: "grid", gap: "16px" },
+  form: { display: "grid", gap: "14px" },
   logoIdentityRow: { display: "flex", gap: "16px", alignItems: "flex-start" },
   logoCol: { display: "grid", gap: "6px", flexShrink: 0 },
   logoBox: {
     position: "relative",
-    width: "112px",
-    height: "112px",
-    borderRadius: "16px",
+    width: "118px",
+    height: "118px",
+    borderRadius: "20px",
     overflow: "hidden",
-    background: "#171922",
+    background: "#14161d",
     border: "1px solid rgba(255,255,255,0.12)",
   },
   logoImg: { width: "100%", height: "100%", objectFit: "cover", display: "block" },
@@ -422,7 +467,7 @@ const s = {
     display: "grid",
     placeItems: "center",
     alignContent: "center",
-    gap: "2px",
+    gap: "6px",
     cursor: "pointer",
   },
   removeLogoBtn: {
@@ -472,7 +517,7 @@ const s = {
     cursor: "pointer",
   },
   segActive: { background: "#2a2e3b", color: "#ffffff" },
-  calcText: { fontSize: "13px", color: "#9ca3af" },
+  calcText: { fontSize: "12.5px", color: "#cbd5e1" },
   infoBox: {
     background: "#12141a",
     border: "1px solid rgba(255,255,255,0.09)",
