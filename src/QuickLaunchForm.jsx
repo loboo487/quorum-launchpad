@@ -268,7 +268,7 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
                     style={s.input}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Kenomic Token"
+                    placeholder="QUORUM TOKEN"
                   />
                 </label>
 
@@ -279,11 +279,11 @@ export default function QuickLaunchForm({ onCreateToken, onSuccess, onClose }) {
                   <input
                     style={{ ...s.input, maxWidth: "170px" }}
                     value={ticker}
-                    maxLength={5}
+                    maxLength={6}
                     onChange={(e) => setTicker(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
-                    placeholder="KENI"
+                    placeholder="QUORUM"
                   />
-                  <span style={s.hint}>Letters and numbers, up to 5.</span>
+                  <span style={s.hint}>Letters and numbers, up to 6.</span>
                 </label>
               </div>
             </div>
