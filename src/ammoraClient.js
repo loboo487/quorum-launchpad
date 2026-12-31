@@ -179,7 +179,7 @@ export async function ensureGiwaSepoliaNetwork(provider = null) {
 
     throw new Error("Cambia tu wallet a GIWA Sepolia (Chain ID 91342) para continuar.");
   }
-}
+
 
 const GIWA_SEPOLIA_RPC_URL = "https://sepolia-rpc.giwa.io";
 
