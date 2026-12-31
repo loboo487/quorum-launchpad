@@ -885,28 +885,7 @@ export default function App() {
               >
                 ✕
               </button>
-            </div>
-            <p style={{ color: "#9aa6b8", fontSize: "14px", margin: 0 }}>
-              {selectedToken.desc}
-            </p>
-            <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
-              <button
-  style={{ ...styles.btnPrimary, flex: 1 }}
-  onClick={() => handleTrade(selectedToken, "buy")}
->
-  Comprar
-</button>
-<button
-  style={{ ...styles.btnGhost, flex: 1 }}
-  onClick={() => handleTrade(selectedToken, "sell")}
->
-  Vender
-</button>
-
-            </div>
-          </div>
-        </div>
-      )}
+            
     </div>
   );
 }
