@@ -55,6 +55,9 @@ export default function App() {
     const [walletProvider, setWalletProvider] = useState(null);
   const [walletOptions, setWalletOptions] = useState([]);
   const [lang, setLang] = useState("en");
+  const [tradeSide, setTradeSide] = useState("buy");
+  const [tradeAmount, setTradeAmount] = useState("0.001");
+  const [chartRange, setChartRange] = useState("1h");
 
 
 
@@ -599,20 +602,275 @@ export default function App() {
       )}
       </main>
 
-      {selectedToken && (
+           {selectedToken && (
         <div
           onClick={() => setSelectedToken(null)}
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(0,0,0,0.7)",
+            background: "rgba(5, 6, 18, 0.82)",
+            backdropFilter: "blur(8px)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             padding: "20px",
             zIndex: 50,
+            overflowY: "auto",
           }}
         >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              ...styles.card,
+              maxWidth: "920px",
+              width: "100%",
+              padding: "24px",
+              background: "linear-gradient(155deg, rgba(28, 16, 56, 0.96), rgba(10, 14, 34, 0.98))",
+              border: "1px solid rgba(168, 85, 247, 0.45)",
+              boxShadow: "0 28px 80px rgba(0, 0, 0, 0.7), 0 0 36px rgba(34, 211, 238, 0.16)",
+              maxHeight: "90vh",
+              overflowY: "auto",
+            }}
+          >
+            {/* Cabecera */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px", flexWrap: "wrap", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                <div style={{ width: "44px", height: "44px", borderRadius: "12px", background: "rgba(168, 85, 247, 0.2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "24px" }}>
+                  {selectedToken.image}
+                </div>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: "20px", color: "#fff" }}>
+                    {selectedToken.name} <span style={{ color: "#22d3ee", fontSize: "14px" }}>${selectedToken.ticker} / WETH</span>
+                  </div>
+                  <div style={{ fontSize: "12px", color: "#a1a8c2" }}>
+                    GIWA Sepolia · Bonding Curve {selectedToken.progress}%
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedToken(null)}
+                style={{ ...styles.btnGhost, padding: "8px 14px" }}
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Grid principal: Gráfico + Buy/Sell */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "18px" }}>
+              {/* Columna Izquierda: Gráfico y Métricas */}
+              <div style={{ background: "rgba(9, 12, 28, 0.75)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "14px", padding: "16px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", flexWrap: "wrap", gap: "8px" }}>
+                  <div>
+                    <div style={{ fontSize: "11px", color: "#9aa6b8" }}>Last trade price</div>
+                    <div style={{ fontSize: "20px", fontWeight: 700, color: "#ec4899" }}>0.00000042 WETH</div>
+                  </div>
+                  <div style={{ display: "flex", gap: "6px" }}>
+                    {["1m", "5m", "15m", "1h", "Line"].map((tf) => (
+                      <button
+                        key={tf}
+                        type="button"
+                        onClick={() => setChartRange(tf)}
+                        style={{
+                          padding: "4px 9px",
+                          borderRadius: "6px",
+                          fontSize: "11px",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          border: "1px solid rgba(168,85,247,0.35)",
+                          background: chartRange === tf ? "linear-gradient(135deg, #a855f7, #22d3ee)" : "transparent",
+                          color: chartRange === tf ? "#fff" : "#b8c0d9",
+                        }}
+                      >
+                        {tf}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Gráfico SVG ligero */}
+                <svg viewBox="0 0 360 140" style={{ width: "100%", height: "140px", display: "block", marginBottom: "12px" }}>
+                  <defs>
+                    <linearGradient id="qGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#a855f7" stopOpacity="0.45" />
+                      <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d={
+                      chartRange === "1m"
+                        ? "M0,115 L45,105 L90,112 L135,88 L180,92 L225,65 L270,74 L315,48 L360,35 L360,140 L0,140 Z"
+                        : chartRange === "5m"
+                        ? "M0,120 L60,96 L120,104 L180,72 L240,80 L300,45 L360,28 L360,140 L0,140 Z"
+                        : "M0,125 L50,110 L100,98 L150,105 L200,78 L250,62 L300,54 L360,22 L360,140 L0,140 Z"
+                    }
+                    fill="url(#qGrad)"
+                  />
+                  <path
+                    d={
+                      chartRange === "1m"
+                        ? "M0,115 L45,105 L90,112 L135,88 L180,92 L225,65 L270,74 L315,48 L360,35"
+                        : chartRange === "5m"
+                        ? "M0,120 L60,96 L120,104 L180,72 L240,80 L300,45 L360,28"
+                        : "M0,125 L50,110 L100,98 L150,105 L200,78 L250,62 L300,54 L360,22"
+                    }
+                    fill="none"
+                    stroke="#22d3ee"
+                    strokeWidth="2.5"
+                  />
+                </svg>
+
+                {/* Métricas */}
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "10px", fontSize: "12px" }}>
+                  <div style={{ background: "rgba(255,255,255,0.04)", padding: "10px", borderRadius: "8px" }}>
+                    <div style={{ color: "#9aa6b8" }}>MCap</div>
+                    <div style={{ fontWeight: 700, color: "#fff" }}>{selectedToken.mcap}</div>
+                  </div>
+                  <div style={{ background: "rgba(255,255,255,0.04)", padding: "10px", borderRadius: "8px" }}>
+                    <div style={{ color: "#9aa6b8" }}>Holders</div>
+                    <div style={{ fontWeight: 700, color: "#fff" }}>{selectedToken.holders}</div>
+                  </div>
+                  <div style={{ background: "rgba(255,255,255,0.04)", padding: "10px", borderRadius: "8px" }}>
+                    <div style={{ color: "#9aa6b8" }}>Volume WETH</div>
+                    <div style={{ fontWeight: 700, color: "#22d3ee" }}>1.84 WETH</div>
+                  </div>
+                  <div style={{ background: "rgba(255,255,255,0.04)", padding: "10px", borderRadius: "8px" }}>
+                    <div style={{ color: "#9aa6b8" }}>Trades</div>
+                    <div style={{ fontWeight: 700, color: "#ec4899" }}>28</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Columna Derecha: Panel Buy / Sell */}
+              <div style={{ background: "rgba(9, 12, 28, 0.75)", border: "1px solid rgba(168,85,247,0.3)", borderRadius: "14px", padding: "16px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "14px" }}>
+                <div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "14px" }}>
+                    <button
+                      type="button"
+                      onClick={() => setTradeSide("buy")}
+                      style={{
+                        padding: "10px",
+                        borderRadius: "8px",
+                        border: "none",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        background: tradeSide === "buy" ? "linear-gradient(135deg, #22d3ee, #a855f7)" : "rgba(255,255,255,0.06)",
+                        color: "#fff",
+                      }}
+                    >
+                      Buy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTradeSide("sell")}
+                      style={{
+                        padding: "10px",
+                        borderRadius: "8px",
+                        border: "none",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        background: tradeSide === "sell" ? "linear-gradient(135deg, #ec4899, #a855f7)" : "rgba(255,255,255,0.06)",
+                        color: "#fff",
+                      }}
+                    >
+                      Sell
+                    </button>
+                  </div>
+
+                  <div style={{ fontSize: "12px", color: "#9aa6b8", marginBottom: "6px" }}>
+                    {tradeSide === "buy" ? "You spend (GIWA ETH)" : `You sell ($${selectedToken.ticker})`}
+                  </div>
+                  <input
+                    type="number"
+                    value={tradeAmount}
+                    onChange={(e) => setTradeAmount(e.target.value)}
+                    style={{
+                      width: "100%",
+                      boxSizing: "border-box",
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      border: "1px solid rgba(168,85,247,0.4)",
+                      background: "rgba(18, 22, 48, 0.9)",
+                      color: "#fff",
+                      fontSize: "16px",
+                      fontWeight: 700,
+                      marginBottom: "10px",
+                    }}
+                  />
+
+                  <div style={{ display: "flex", gap: "6px", marginBottom: "14px" }}>
+                    {["10%", "25%", "50%", "75%", "100%"].map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => setTradeAmount((parseFloat(pct) * 0.0001).toFixed(4))}
+                        style={{
+                          flex: 1,
+                          padding: "6px 0",
+                          borderRadius: "6px",
+                          border: "1px solid rgba(255,255,255,0.12)",
+                          background: "rgba(255,255,255,0.05)",
+                          color: "#d1d5eb",
+                          fontSize: "11px",
+                          cursor: "pointer",
+                        }}
+                      >
+                        {pct}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div style={{ fontSize: "12px", color: "#9aa6b8", display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+                    <span>Est. receive:</span>
+                    <span style={{ color: "#22d3ee", fontWeight: 700 }}>
+                      {tradeSide === "buy"
+                        ? `${Math.round((parseFloat(tradeAmount || 0) / 0.00000042)).toLocaleString()} $${selectedToken.ticker}`
+                        : `${(parseFloat(tradeAmount || 0) * 0.00000042).toFixed(6)} WETH`}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setNotice(`Simulación (${tradeSide.toUpperCase()}): ${tradeAmount} en ${selectedToken.name} (GIWA Sepolia Testnet).`)}
+                  style={{ ...styles.btnPrimary, width: "100%", padding: "12px" }}
+                >
+                  {wallet ? `${tradeSide === "buy" ? "Buy" : "Sell"} $${selectedToken.ticker}` : "Connect Wallet / Simular Trade"}
+                </button>
+              </div>
+            </div>
+
+            {/* Tabla Recent Trades */}
+            <div style={{ marginTop: "18px", background: "rgba(9, 12, 28, 0.75)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "14px", padding: "14px", overflowX: "auto" }}>
+              <div style={{ fontWeight: 700, fontSize: "14px", marginBottom: "10px", color: "#fff" }}>Recent trades</div>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left" }}>
+                <thead>
+                  <tr style={{ color: "#9aa6b8", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+                    <th style={{ padding: "6px" }}>Side</th>
+                    <th style={{ padding: "6px" }}>Amount</th>
+                    <th style={{ padding: "6px" }}>WETH</th>
+                    <th style={{ padding: "6px" }}>Wallet</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { side: "Buy", amt: "247,141", weth: "0.0010", w: "0x8e41...2bc0" },
+                    { side: "Sell", amt: "10,000", weth: "0.0004", w: "0x3a92...1f10" },
+                    { side: "Buy", amt: "732,565", weth: "0.0030", w: "0x9c12...4e81" },
+                  ].map((row, idx) => (
+                    <tr key={idx} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
+                      <td style={{ padding: "8px 6px", color: row.side === "Buy" ? "#22d3ee" : "#ec4899", fontWeight: 700 }}>{row.side}</td>
+                      <td style={{ padding: "8px 6px", color: "#fff" }}>{row.amt}</td>
+                      <td style={{ padding: "8px 6px", color: "#d1d5eb" }}>{row.weth}</td>
+                      <td style={{ padding: "8px 6px", color: "#9aa6b8" }}>{row.w}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
           <div
             onClick={(e) => e.stopPropagation()}
             style={{ ...styles.card, maxWidth: "420px", width: "100%", padding: "24px" }}
