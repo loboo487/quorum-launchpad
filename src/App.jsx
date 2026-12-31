@@ -285,17 +285,22 @@ export default function App() {
       outline: "none",
     },
   };
-  const t = lang === "en"
+    const t = lang === "en"
     ? {
         explore: "Explore",
         launch: "+ Launch Token",
         walletTitle: wallet ? "Click to disconnect" : "Connect wallet",
+        heroTitlePrefix: "Launch memecoins in seconds with",
+        heroSubtitle: "Community testnet launchpad for the Ammora ecosystem. Create a token, track its bonding curve, and grow your community.",
       }
     : {
         explore: "Explorar",
         launch: "+ Lanzar Token",
         walletTitle: wallet ? "Clic para desconectar" : "Conectar wallet",
+        heroTitlePrefix: "Lanza memecoins en segundos con",
+        heroSubtitle: "Launchpad comunitario en fase testnet para el ecosistema Ammora. Crea un token, sigue su curva de bonding y comparte tu comunidad.",
       };
+
 
   return (
     <div style={styles.page}>
@@ -364,12 +369,11 @@ export default function App() {
       <main style={styles.container}>
         <section style={{ marginBottom: "28px" }}>
           <h1 style={{ fontSize: "34px", margin: "0 0 8px" }}>
-            Lanza memecoins en segundos con{" "}
+            {t.heroTitlePrefix}{" "}
             <span style={{ color: "#00ffa3" }}>QUORUM</span>
           </h1>
           <p style={{ color: "#8b98a9", margin: 0, fontSize: "15px" }}>
-            Launchpad comunitario en fase testnet para el ecosistema Ammora.
-            Crea un token, sigue su curva de bonding y comparte tu comunidad.
+           {t.heroSubtitle}
           </p>
         </section>
 
