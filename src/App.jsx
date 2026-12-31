@@ -54,6 +54,7 @@ export default function App() {
     const [giwaInfo, setGiwaInfo] = useState(null);
     const [walletProvider, setWalletProvider] = useState(null);
   const [walletOptions, setWalletOptions] = useState([]);
+  const [lang, setLang] = useState("en");
 
 
 
@@ -284,6 +285,17 @@ export default function App() {
       outline: "none",
     },
   };
+  const t = lang === "en"
+    ? {
+        explore: "Explore",
+        launch: "+ Launch Token",
+        walletTitle: wallet ? "Click to disconnect" : "Connect wallet",
+      }
+    : {
+        explore: "Explorar",
+        launch: "+ Lanzar Token",
+        walletTitle: wallet ? "Clic para desconectar" : "Conectar wallet",
+      };
 
   return (
     <div style={styles.page}>
@@ -297,18 +309,29 @@ export default function App() {
             style={tab === "explore" ? styles.btnPrimary : styles.btnGhost}
             onClick={() => setTab("explore")}
           >
-            Explorar
+                  {t.explore}
+
           </button>
           <button
             style={tab === "launch" ? styles.btnPrimary : styles.btnGhost}
             onClick={() => setTab("launch")}
           >
-            + Lanzar Token
+            {t.launch}
           </button>
+                <button
+        type="button"
+        style={styles.btnGhost}
+        onClick={() => setLang((prev) => (prev === "en" ? "es" : "en"))}
+      >
+        {lang === "en" ? "ES" : "EN"}
+      </button>
+
                     <button
             style={styles.btnGhost}
             onClick={wallet ? disconnectWallet : connectWallet}
-            title={wallet ? "Clic para desconectar" : "Conectar wallet"}
+                  title={t.walletTitle}
+
+
           >
             {wallet ? `${shortAddr(wallet)} ✕` : "Connect Wallet"}
           </button>
