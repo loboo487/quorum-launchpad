@@ -200,7 +200,8 @@ export default function App() {
   const styles = {
     page: {
       minHeight: "100vh",
-      background: "#0a0d12",
+          background: "radial-gradient(circle at 80% 0%, rgba(0, 255, 163, 0.14), transparent 45%), radial-gradient(circle at 15% 85%, rgba(0, 210, 255, 0.10), transparent 50%), #070b10",
+
       color: "#e6edf3",
       fontFamily:
         "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
@@ -211,10 +212,12 @@ export default function App() {
       alignItems: "center",
       padding: "16px 28px",
       borderBottom: "1px solid #1e2631",
-      background: "#0e131a",
+        background: "rgba(14, 19, 26, 0.78)",
       position: "sticky",
       top: 0,
       zIndex: 10,
+        backdropFilter: "blur(12px)",
+
     },
     brand: {
       display: "flex",
@@ -242,6 +245,7 @@ export default function App() {
       fontWeight: 700,
       cursor: "pointer",
       fontSize: "14px",
+      boxShadow: "0 0 18px rgba(0, 255, 163, 0.28)",
     },
     btnGhost: {
       background: "#161d27",
@@ -265,9 +269,11 @@ export default function App() {
       marginTop: "20px",
     },
     card: {
-      background: "#111722",
-      border: "1px solid #1f2a3a",
+       background: "rgba(17, 23, 34, 0.76)",
+       border: "1px solid rgba(0, 255, 163, 0.18)",
       borderRadius: "14px",
+       boxShadow: "0 14px 34px rgba(0, 0, 0, 0.45)",
+ backdropFilter: "blur(10px)",
       padding: "18px",
       display: "flex",
       flexDirection: "column",
