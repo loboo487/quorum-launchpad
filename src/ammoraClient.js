@@ -6,7 +6,7 @@ import { createPublicClient, createWalletClient, custom, http, parseEther } from
 
 
 export const GIWA_SEPOLIA_CHAIN_ID = 91342;
-export const GIWA_SEPOLIA_HEX_CHAIN_ID = "0x164ee";
+export const GIWA_SEPOLIA_HEX_CHAIN_ID = "0x164ce";
 
 const deployment = giwaSepoliaAutoRouteDeployment;
 
@@ -126,7 +126,7 @@ export async function ensureGiwaSepoliaNetwork(provider = null) {
     throw new Error("No se detectó una wallet EVM compatible en el navegador.");
   }
 
-  const targetHex = "0x164ee"; // 91342
+  const targetHex = "0x164ce"; // 91342
   const currentChainId = normalizeChainIdHex(
     await target.request({ method: "eth_chainId" })
   );
