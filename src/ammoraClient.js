@@ -150,18 +150,24 @@ export async function ensureGiwaSepoliaNetwork(provider = null) {
     }
 
     if (code === 4902 || code === -32603 || !code || err?.code === 400) {
-      await target.request({
-        method: "wallet_addEthereumChain",
-        params: [
-          {
-            chainId: targetHex,
-            chainName: "GIWA Sepolia",
-            nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
-            rpcUrls: ["https://sepolia-rpc.giwa.io"],
-            blockExplorerUrls: ["https://sepolia-explorer.giwa.io"],
-          },
-        ],
-      });
+  try {
+    await target.request({
+      method: "wallet_addEthereumChain",
+      params: [
+        {
+          chainId: targetHex,
+          chainName: "GIWA Sepolia",
+          nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+          rpcUrls: ["https://sepolia-rpc.giwa.io"],
+          blockExplorerUrls: ["https://sepolia-explorer.giwa.io"],
+        },
+      ],
+    });
+  } catch {
+    // Si ya existe en MetaMask, dejamos que siga la verificación de red abajo
+  }
+}
+
 
       const verifiedChainId = normalizeChainIdHex(
         await target.request({ method: "eth_chainId" }).catch(() => "")
