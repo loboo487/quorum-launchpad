@@ -163,7 +163,7 @@ export async function ensureGiwaSepoliaNetwork(provider = null) {
         },
       ],
     });
-  } catch {
+  } catch (_err) {
     // Si ya existe en MetaMask, dejamos que siga la verificación de red abajo
   }
 }
