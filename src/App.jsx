@@ -881,7 +881,7 @@ export default function App() {
                 )}
 
             {/* Tabla Recent Trades */}
-            <div style={{ marginTop: "18px", background: "rgba(9, 12, 28, 0.75)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "14px", padding: "14px", overflowX: "auto" }}>
+            <div style={{ marginTop: "18px", background: "rgba(9, 12, 28, 0.75)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "14px", padding: "14px", minHeight: "220px", overflowX: "auto", overflowY: "visible" }}>
               <div style={{ fontWeight: 700, fontSize: "14px", marginBottom: "10px", color: "#fff" }}>Recent trades</div>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left" }}>
                 <thead>
