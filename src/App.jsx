@@ -10,6 +10,9 @@ import {
 } from "./ammoraClient";
 import QuickLaunchForm from "./QuickLaunchForm";
 const QUORUM_FACTORY_ADDRESS = "0xD348b34560D4EdE4eA947adCa4DdE16E84BF4E4e";
+const QUORUM_BONDING_CURVE_ADDRESS = "0xFc0200C243E1f778FB61A71846b041bf8AdB2741";
+const BUY_SELECTOR = "0xd0671d3b";
+
 
 
 
