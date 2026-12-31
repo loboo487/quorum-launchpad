@@ -884,8 +884,7 @@ export default function App() {
                 style={{ background: "none", border: "none", color: "#9aa6b8", fontSize: "18px", cursor: "pointer" }}
               >
                 ✕
-              </button>
-            
+              </button>         
     </div>
   );
 }
