@@ -871,14 +871,7 @@ export default function App() {
         </div>
       )}
 
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{ ...styles.card, maxWidth: "420px", width: "100%", padding: "24px" }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0 }}>
-                {selectedToken.image} {selectedToken.name} (${selectedToken.ticker})
-              </h3>
+          
               <button
                 onClick={() => setSelectedToken(null)}
                 style={{ background: "none", border: "none", color: "#9aa6b8", fontSize: "18px", cursor: "pointer" }}
