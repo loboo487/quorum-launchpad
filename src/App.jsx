@@ -844,7 +844,25 @@ export default function App() {
                     }
                     try {
                       parseEthAmount(tradeAmount);
-                                            const newRow = {
+                    const provider = walletProvider || window.ethereum;
+                  if (!provider) {
+                    throw new Error("No se detectó MetaMask / proveedor de billetera.");
+                  }
+                  let txHash = "";
+                  if (tradeSide === "buy") {
+                    const weiValue = parseEthAmount(tradeAmount);
+                    const valueHex = "0x" + BigInt(weiValue).toString(16);
+                    txHash = await provider.request({
+                      method: "eth_sendTransaction",
+                      params: [{
+                        from: wallet,
+                        to: QUORUM_BONDING_CURVE_ADDRESS,
+                        value: valueHex,
+                        data: BUY_SELECTOR,
+                      }],
+                    });
+                  }
+
                         id: Date.now(),
                         side: tradeSide === "buy" ? "Buy" : "Sell",
                         amt: `${tradeAmount} ETH`,
@@ -856,8 +874,7 @@ export default function App() {
                         [selectedToken.id]: [newRow, ...(prev[selectedToken.id] || [])],
                       }));
 
-                      setNotice(`Wallet conectada (${wallet.slice(0, 6)}...${wallet.slice(-4)}). Orden ${tradeSide.toUpperCase()} de ${tradeAmount} en ${selectedToken.name} validada (GIWA Sepolia aún no tiene router de swap desplegado).`);
-                    } catch (err) {
+                      setNotice(`Wallet conectada (${wallet.slice(0, 6)}...${wallet.slice(-4)}). Orden ${tradeSide.toUpperCase()} de ${tradeAmount} en ${selectedToken.name} enviada · tx: ${txHash ? txHash.slice(0, 10) + "..." : "sim"}`);
                       setNotice(err.message);
                     }
                   }}
