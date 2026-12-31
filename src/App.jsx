@@ -8,6 +8,8 @@ import {
   GIWA_SEPOLIA_CHAIN_ID,
 } from "./ammoraClient";
 import QuickLaunchForm from "./QuickLaunchForm";
+const QUORUM_FACTORY_ADDRESS = "0xD348b34560D4EdE4eA947adCa4DdE16E84BF4E4e";
+
 
 
 const INITIAL_TOKENS = [
@@ -472,6 +474,8 @@ export default function App() {
         {tab === "launch" && (
           
             <QuickLaunchForm
+              factoryAddress={QUORUM_FACTORY_ADDRESS}
+
   onCreateToken={(nuevoToken) => {
     setTokens((prev) => [
       {
