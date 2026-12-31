@@ -59,6 +59,8 @@ export default function App() {
   const [tradeSide, setTradeSide] = useState("buy");
   const [tradeAmount, setTradeAmount] = useState("0.001");
   const [chartRange, setChartRange] = useState("1h");
+  const [recentTradesByToken, setRecentTradesByToken] = useState({});
+
 
 
 
@@ -839,6 +841,18 @@ export default function App() {
                     }
                     try {
                       parseEthAmount(tradeAmount);
+                                            const newRow = {
+                        id: Date.now(),
+                        side: tradeSide === "buy" ? "Buy" : "Sell",
+                        amt: `${tradeAmount} ETH`,
+                        weth: Number(tradeAmount || 0).toFixed(4),
+                        w: `${wallet.slice(0, 6)}...${wallet.slice(-4)}`,
+                      };
+                      setRecentTradesByToken((prev) => ({
+                        ...prev,
+                        [selectedToken.id]: [newRow, ...(prev[selectedToken.id] || [])],
+                      }));
+
                       setNotice(`Wallet conectada (${wallet.slice(0, 6)}...${wallet.slice(-4)}). Orden ${tradeSide.toUpperCase()} de ${tradeAmount} en ${selectedToken.name} validada (GIWA Sepolia aún no tiene router de swap desplegado).`);
                     } catch (err) {
                       setNotice(err.message);
@@ -850,6 +864,21 @@ export default function App() {
                 </button>
               </div>
             </div>
+                {notice && (
+                  <div
+                    style={{
+                      marginTop: "12px",
+                      padding: "10px 12px",
+                      borderRadius: "10px",
+                      background: "rgba(16, 185, 129, 0.14)",
+                      border: "1px solid rgba(16, 185, 129, 0.45)",
+                      color: "#6ee7b7",
+                      fontSize: "13px",
+                    }}
+                  >
+                    {notice}
+                  </div>
+                )}
 
             {/* Tabla Recent Trades */}
             <div style={{ marginTop: "18px", background: "rgba(9, 12, 28, 0.75)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "14px", padding: "14px", overflowX: "auto" }}>
@@ -864,11 +893,13 @@ export default function App() {
                   </tr>
                 </thead>
                 <tbody>
-                  {[
-                    { side: "Buy", amt: "247,141", weth: "0.0010", w: "0x8e41...2bc0" },
-                    { side: "Sell", amt: "10,000", weth: "0.0004", w: "0x3a92...1f10" },
-                    { side: "Buy", amt: "732,565", weth: "0.0030", w: "0x9c12...4e81" },
-                  ].map((row, idx) => (
+                                 {[
+                  ...(recentTradesByToken[selectedToken.id] || []),
+                  { side: "Buy", amt: "247,141", weth: "0.0010", w: "0x8e41...2bc0" },
+                  { side: "Sell", amt: "10,000", weth: "0.0004", w: "0x3a92...1f10" },
+                  { side: "Buy", amt: "732,565", weth: "0.0030", w: "0x9c12...4e81" },
+                ].map((row, idx) => (
+
                     <tr key={idx} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
                       <td style={{ padding: "8px 6px", color: row.side === "Buy" ? "#22d3ee" : "#ec4899", fontWeight: 700 }}>{row.side}</td>
                       <td style={{ padding: "8px 6px", color: "#fff" }}>{row.amt}</td>
