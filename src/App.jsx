@@ -237,8 +237,8 @@ export default function App() {
       fontWeight: 600,
     },
     btnPrimary: {
-      background: "#00ffa3",
-      color: "#071014",
+        background: "linear-gradient(135deg, #a855f7, #ec4899 55%, #22d3ee)",
+        color: "#ffffff",
       border: "none",
       padding: "10px 18px",
       borderRadius: "10px",
@@ -362,6 +362,32 @@ export default function App() {
 
         </div>
       </header>
+            <style>{`
+        .quorum-3d-grid {
+          perspective: 1200px;
+        }
+        .quorum-3d-card {
+          position: relative;
+          transform-style: preserve-3d;
+          transition: transform 180ms ease-out, box-shadow 220ms ease, border-color 220ms ease;
+          background: linear-gradient(155deg, rgba(36, 20, 68, 0.86), rgba(13, 18, 42, 0.92)) !important;
+          border: 1px solid rgba(168, 85, 247, 0.35) !important;
+          box-shadow: 0 18px 40px rgba(5, 8, 24, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+          overflow: hidden;
+        }
+        .quorum-3d-card::before {
+          content: "";
+          position: absolute;
+          inset: -1px;
+          background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(34, 211, 238, 0.24), rgba(236, 72, 153, 0.14) 42%, transparent 70%);
+          pointer-events: none;
+        }
+        .quorum-3d-card:hover {
+          border-color: rgba(34, 211, 238, 0.7) !important;
+          box-shadow: 0 28px 60px rgba(139, 92, 246, 0.28), 0 0 28px rgba(34, 211, 238, 0.18) !important;
+        }
+      `}</style>
+
             {giwaInfo && (
         <div style={{ fontSize: "12px", opacity: 0.85, marginBottom: "16px", textAlign: "center" }}>
           Red: GIWA Sepolia ({giwaInfo.chainId}) · Protocolo v{giwaInfo.protocolVersion} ·
@@ -428,9 +454,26 @@ export default function App() {
         )}
 
         {tab === "explore" && (
-          <div style={styles.grid}>
+          <div style={styles.grid} className="quorum-3d-grid">
             {tokens.map((t) => (
-              <div key={t.id} style={styles.card}>
+                    <div
+        key={t.id}
+        style={styles.card}
+        className="quorum-3d-card"
+        onMouseMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          const y = (e.clientY - r.top) / r.height;
+          const rx = (0.5 - y) * 14;
+          const ry = (x - 0.5) * 16;
+          e.currentTarget.style.setProperty("--mx", `${x * 100}%`);
+          e.currentTarget.style.setProperty("--my", `${y * 100}%`);
+          e.currentTarget.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-6px)`;
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0px)";
+        }}
+      >
                 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                   <div
                     style={{
