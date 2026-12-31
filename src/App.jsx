@@ -285,13 +285,19 @@ export default function App() {
       outline: "none",
     },
   };
-    const t = lang === "en"
+      const t = lang === "en"
     ? {
         explore: "Explore",
         launch: "+ Launch Token",
         walletTitle: wallet ? "Click to disconnect" : "Connect wallet",
         heroTitlePrefix: "Launch memecoins in seconds with",
         heroSubtitle: "Community testnet launchpad for the Ammora ecosystem. Create a token, track its bonding curve, and grow your community.",
+        viewTrade: "View / Trade",
+        tokenDesc: {
+          NOODLE: "The first spicy meme launched on QUORUM over Ammora.",
+          ZAP: "Pure testnet speed. No brakes, just community.",
+          QCAT: "The official mascot of QUORUM builders.",
+        },
       }
     : {
         explore: "Explorar",
@@ -299,7 +305,14 @@ export default function App() {
         walletTitle: wallet ? "Clic para desconectar" : "Conectar wallet",
         heroTitlePrefix: "Lanza memecoins en segundos con",
         heroSubtitle: "Launchpad comunitario en fase testnet para el ecosistema Ammora. Crea un token, sigue su curva de bonding y comparte tu comunidad.",
+        viewTrade: "Ver / Trade",
+        tokenDesc: {
+          NOODLE: "El primer meme picante lanzado en QUORUM sobre Ammora.",
+          ZAP: "Velocidad pura en testnet. Sin frenos, solo comunidad.",
+          QCAT: "La mascota oficial de los builders de QUORUM.",
+        },
       };
+
 
 
   return (
@@ -438,7 +451,14 @@ export default function App() {
                 </div>
 
                 <p style={{ color: "#9aa6b8", fontSize: "13.5px", margin: 0, lineHeight: 1.45 }}>
-                  {t.desc}
+                  {lang === "en"
+  ? {
+      NOODLE: "The first spicy meme launched on QUORUM over Ammora.",
+      ZAP: "Pure testnet speed. No brakes, just community.",
+      QCAT: "The official mascot of QUORUM builders.",
+    }[t.ticker] ?? t.desc
+  : t.desc}
+
                 </p>
 
                 <div>
@@ -491,7 +511,8 @@ export default function App() {
                   style={styles.btnGhost}
                   onClick={() => setSelectedToken(t)}
                 >
-                  Ver / Trade
+                  {lang === "en" ? "View / Trade" : "Ver / Trade"}
+
                 </button>
               </div>
             ))}
