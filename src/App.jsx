@@ -830,12 +830,23 @@ export default function App() {
                   </div>
                 </div>
 
-                <button
+                               <button
                   type="button"
-                  onClick={() => setNotice(`Simulación (${tradeSide.toUpperCase()}): ${tradeAmount} en ${selectedToken.name} (GIWA Sepolia Testnet).`)}
+                  onClick={() => {
+                    if (!wallet) {
+                      connectWallet();
+                      return;
+                    }
+                    try {
+                      parseEthAmount(tradeAmount);
+                      setNotice(`Wallet conectada (${wallet.slice(0, 6)}...${wallet.slice(-4)}). Orden ${tradeSide.toUpperCase()} de ${tradeAmount} en ${selectedToken.name} validada (GIWA Sepolia aún no tiene router de swap desplegado).`);
+                    } catch (err) {
+                      setNotice(err.message);
+                    }
+                  }}
                   style={{ ...styles.btnPrimary, width: "100%", padding: "12px" }}
                 >
-                  {wallet ? `${tradeSide === "buy" ? "Buy" : "Sell"} $${selectedToken.ticker}` : "Connect Wallet / Simular Trade"}
+                  {wallet ? `${tradeSide === "buy" ? "Buy" : "Sell"} $${selectedToken.ticker}` : "Connect Wallet"}
                 </button>
               </div>
             </div>
