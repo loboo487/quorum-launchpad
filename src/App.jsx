@@ -49,6 +49,39 @@ const INITIAL_TOKENS = [
     image: "🐱",
   },
 ];
+const SUPABASE_URL = "https://wssnsokovxjzqdsvxoh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_XIT4MIt45CQdov0yFbJS0Q_cwbURqG3";
+
+const sbHeaders = {
+  apikey: SUPABASE_ANON_KEY,
+  Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+  "Content-Type": "application/json",
+};
+
+async function syncTokensToSupabase(list) {
+  if (!SUPABASE_URL.startsWith("http") || !Array.isArray(list)) return;
+  for (const t of list) {
+    if (!t?.id) continue;
+    await fetch(`${SUPABASE_URL}/rest/v1/tokens`, {
+      method: "POST",
+      headers: { ...sbHeaders, Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ id: String(t.id), data: t }),
+    }).catch(() => {});
+  }
+}
+
+async function syncTradesToSupabase(tradesMap) {
+  if (!SUPABASE_URL.startsWith("http") || !tradesMap) return;
+  for (const [tokenKey, arr] of Object.entries(tradesMap)) {
+    const last = Array.isArray(arr) ? arr[0] : null;
+    if (!last) continue;
+    await fetch(`${SUPABASE_URL}/rest/v1/trades`, {
+      method: "POST",
+      headers: sbHeaders,
+      body: JSON.stringify({ token_key: String(tokenKey), data: last }),
+    }).catch(() => {});
+  }
+}
 
 export default function App() {
   const [wallet, setWallet] = useState(null);
@@ -112,6 +145,7 @@ useEffect(() => {
           : t?.image,
     }));
     localStorage.setItem("quorum_launched_tokens_v1", JSON.stringify(compact));
+            syncTokensToSupabase(compact);
   } catch {
     // Ignorar si el navegador bloquea storage o excede cuota
   }
@@ -124,10 +158,51 @@ const getTokenKey = (t) => {
 useEffect(() => {
   try {
     localStorage.setItem("quorum_trades_by_token_v1", JSON.stringify(recentTradesByToken || {}));
+            syncTradesToSupabase(recentTradesByToken);
   } catch {
     // Ignorar si el navegador bloquea storage
   }
 }, [recentTradesByToken]);
+    useEffect(() => {
+    if (!SUPABASE_URL.startsWith("http")) return;
+    let alive = true;
+
+    const pullGlobal = async () => {
+      try {
+        const [rTokens, rTrades] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/tokens?select=data&order=created_at.desc`, { headers: sbHeaders }),
+          fetch(`${SUPABASE_URL}/rest/v1/trades?select=token_key,data&order=id.desc&limit=200`, { headers: sbHeaders }),
+        ]);
+        if (!alive) return;
+
+        if (rTokens.ok) {
+          const rows = await rTokens.json();
+          const remoteTokens = rows.map((r) => r.data).filter((t) => t?.id && t?.name);
+          if (remoteTokens.length > 0) setTokens(remoteTokens);
+        }
+
+        if (rTrades.ok) {
+          const rows = await rTrades.json();
+          const grouped = {};
+          for (const r of rows) {
+            const k = String(r.token_key || "");
+            if (!k) continue;
+            if (!grouped[k]) grouped[k] = [];
+            grouped[k].push(r.data);
+          }
+          if (Object.keys(grouped).length > 0) setRecentTradesByToken(grouped);
+        }
+      } catch {}
+    };
+
+    pullGlobal();
+    const timer = setInterval(pullGlobal, 8000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, []);
+
 const renderTokenLogo = (token, size = 44) => {
   const img = token?.image;
   const hasValidImage =
