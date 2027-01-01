@@ -186,8 +186,12 @@ body {
   body {
     background-attachment: scroll;
   }
+  .ql-hud-bg {
+    z-index: 1;
+    opacity: 0.85;
+  }
   .ql-hud-bg svg {
-    transform: scale(1.35);
-    transform-origin: center center;
+    transform: none;
   }
 }
+
