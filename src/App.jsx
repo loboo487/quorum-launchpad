@@ -837,7 +837,7 @@ export default function App() {
 
                                <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     if (!wallet) {
                       connectWallet();
                       return;
