@@ -386,7 +386,7 @@ const renderTokenLogo = (token, size = 44) => {
       fontSize: "14px",
     },
     container: {
-                maxWidth: "1440px",
+                maxWidth: "100%",
           margin: "0 auto",
           padding: "28px 32px 60px",
     },
