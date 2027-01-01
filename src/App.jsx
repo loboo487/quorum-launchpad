@@ -878,7 +878,7 @@ export default function App() {
     }],
   });
 }
-let receipt = null;
+
                                if (txHash) {
                
                for (let i = 0; i < 15; i += 1) {
