@@ -334,10 +334,25 @@ export default function App() {
   return (
     <div style={styles.page}>
       <header style={styles.nav}>
-        <div style={styles.brand}>
-          <span>◈ QUORUM</span>
-          <span style={styles.badge}>Ammora Builder</span>
-        </div>
+        <button
+  type="button"
+  onClick={() => {
+    setTab("explore");
+    if (typeof setSelectedToken === "function") setSelectedToken(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }}
+  style={{
+    ...styles.brand,
+    background: "transparent",
+    border: "none",
+    padding: 0,
+    cursor: "pointer",
+  }}
+>
+  <span>❖ QUORUM</span>
+  <span style={styles.badge}>Ammora Builder</span>
+</button>
+
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
           <button
             style={tab === "explore" ? styles.btnPrimary : styles.btnGhost}
@@ -941,7 +956,18 @@ export default function App() {
 
             {/* Tabla Recent Trades */}
             <div style={{ marginTop: "18px", background: "rgba(9, 12, 28, 0.75)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "14px", padding: "14px", minHeight: "220px", overflowX: "auto", overflowY: "visible" }}>
-              <div style={{ fontWeight: 700, fontSize: "14px", marginBottom: "10px", color: "#fff" }}>Recent trades</div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+  <div style={{ fontWeight: 700, fontSize: "14px", color: "#fff" }}>Recent trades</div>
+  <a
+    href="https://sepolia-explorer.giwa.io/address/0xFc0200C243E1f778FB61A71846b041bf8AdB2741"
+    target="_blank"
+    rel="noreferrer"
+    style={{ color: "#60a5fa", fontSize: "12px", textDecoration: "none" }}
+  >
+    Explorer ↗
+  </a>
+</div>
+
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left" }}>
                 <thead>
                   <tr style={{ color: "#9aa6b8", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
@@ -996,5 +1022,40 @@ export default function App() {
                 ✕
               </button>         
     </div>
+          <footer
+        style={{
+          marginTop: "24px",
+          paddingTop: "14px",
+          borderTop: "1px solid rgba(255,255,255,0.08)",
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: "12px",
+          fontSize: "12px",
+          color: "#9aa6b8",
+        }}
+      >
+        <div>QUORUM · Powered by Ammora SDK 0.4.4</div>
+        <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
+          <a
+            href="https://sepolia-explorer.giwa.io"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: "#60a5fa", textDecoration: "none" }}
+          >
+            Get GIWA ETH ↗
+          </a>
+          <a
+            href="https://docs.giwa.io"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: "#60a5fa", textDecoration: "none" }}
+          >
+            Docs ↗
+          </a>
+        </div>
+      </footer>
+</div>
   );
 }
