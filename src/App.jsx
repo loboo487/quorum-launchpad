@@ -573,10 +573,10 @@ useEffect(() => {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      fontSize: "24px",
+                      overflow: "hidden",
                     }}
                   >
-                    {t.image}
+                                        {renderTokenLogo(t, 48)}
                   </div>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: "17px" }}>
@@ -722,21 +722,7 @@ logo: "",
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px", flexWrap: "wrap", gap: "12px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                 <div style={{ width: "44px", height: "44px", borderRadius: "12px", background: "rgba(168, 85, 247, 0.2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "24px" }}>
-                  {typeof selectedToken.image === "string" &&
-(selectedToken.image.startsWith("data:image/") ||
-  selectedToken.image.startsWith("https://") ||
-  selectedToken.image.startsWith("http://")) ? (
-  <img
-    src={selectedToken.image}
-    alt={selectedToken.ticker || selectedToken.name || "Token"}
-    style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "12px" }}
-    onError={(e) => {
-      e.currentTarget.style.display = "none";
-    }}
-  />
-) : (
-  selectedToken.emoji || "🪙"
-)}
+                  {renderTokenLogo(selectedToken, 44)}
 
                 </div>
                 <div>
