@@ -183,15 +183,20 @@ body {
 }
 
 @media (max-width: 768px) {
-  body {
-    background-attachment: scroll;
-  }
   .ql-hud-bg {
-    z-index: 1;
-    opacity: 0.85;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9999 !important;
+    opacity: 1 !important;
+    background: rgba(45, 212, 191, 0.14) !important;
+    pointer-events: none !important;
   }
   .ql-hud-bg svg {
-    transform: none;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    transform: none !important;
   }
 }
+
 
