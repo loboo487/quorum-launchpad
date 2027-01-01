@@ -91,7 +91,16 @@ export default function App() {
   const [tradeSide, setTradeSide] = useState("buy");
   const [tradeAmount, setTradeAmount] = useState("0.001");
   const [chartRange, setChartRange] = useState("1h");
-  const [recentTradesByToken, setRecentTradesByToken] = useState({});
+  const [recentTradesByToken, setRecentTradesByToken] = useState(() => {
+  try {
+    const raw = localStorage.getItem("quorum_trades_by_token_v1");
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+});
+
 useEffect(() => {
   try {
     const compact = tokens.slice(0, 50).map((t) => ({
@@ -107,6 +116,18 @@ useEffect(() => {
     // Ignorar si el navegador bloquea storage o excede cuota
   }
 }, [tokens]);
+const getTokenKey = (t) => {
+  const raw = t?.id || t?.address || t?.ticker || t?.name || "";
+  return String(raw).trim().toLowerCase();
+};
+
+useEffect(() => {
+  try {
+    localStorage.setItem("quorum_trades_by_token_v1", JSON.stringify(recentTradesByToken || {}));
+  } catch {
+    // Ignorar si el navegador bloquea storage
+  }
+}, [recentTradesByToken]);
 
 
 
@@ -811,11 +832,19 @@ logo: "",
                   </div>
                   <div style={{ background: "rgba(255,255,255,0.04)", padding: "10px", borderRadius: "8px" }}>
                     <div style={{ color: "#9aa6b8" }}>Volume WETH</div>
-                    <div style={{ fontWeight: 700, color: "#22d3ee" }}>1.84 WETH</div>
+                    {(Array.isArray(recentTradesByToken?.[getTokenKey(selectedToken)])
+  ? recentTradesByToken[getTokenKey(selectedToken)].reduce(
+      (acc, tr) => acc + (Number(tr?.weth) || 0),
+      0
+    )
+  : 0
+).toFixed(4)} WETH
                   </div>
                   <div style={{ background: "rgba(255,255,255,0.04)", padding: "10px", borderRadius: "8px" }}>
                     <div style={{ color: "#9aa6b8" }}>Trades</div>
-                    <div style={{ fontWeight: 700, color: "#ec4899" }}>28</div>
+                    {Array.isArray(recentTradesByToken?.[getTokenKey(selectedToken)])
+  ? recentTradesByToken[getTokenKey(selectedToken)].length
+  : 0}
                   </div>
                 </div>
               </div>
