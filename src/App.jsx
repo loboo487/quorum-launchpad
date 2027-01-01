@@ -1023,39 +1023,46 @@ export default function App() {
               </button>         
     
           <footer
-        style={{
-          marginTop: "24px",
-          paddingTop: "14px",
-          borderTop: "1px solid rgba(255,255,255,0.08)",
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: "12px",
-          fontSize: "12px",
-          color: "#9aa6b8",
-        }}
-      >
-        <div>QUORUM · Powered by Ammora SDK 0.4.4</div>
-        <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
-          <a
-            href="https://sepolia-explorer.giwa.io"
-            target="_blank"
-            rel="noreferrer"
-            style={{ color: "#60a5fa", textDecoration: "none" }}
-          >
-            Get GIWA ETH ↗
-          </a>
-          <a
-            href="https://docs.giwa.io"
-            target="_blank"
-            rel="noreferrer"
-            style={{ color: "#60a5fa", textDecoration: "none" }}
-          >
-            Docs ↗
-          </a>
-        </div>
-      </footer>
+  style={{
+    marginTop: "24px",
+    paddingTop: "14px",
+    borderTop: "1px solid rgba(255,255,255,0.08)",
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: "12px",
+    fontSize: "12px",
+    color: "#9aa6b8",
+  }}
+>
+  <a
+    href="https://ammora.org/builders"
+    target="_blank"
+    rel="noreferrer"
+    style={{ color: "#9aa6b8", textDecoration: "none" }}
+  >
+    QUORUM · Powered by Ammora SDK 0.4.4
+  </a>
+  <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
+    <a
+      href="https://faucet.giwa.io/"
+      target="_blank"
+      rel="noreferrer"
+      style={{ color: "#60a5fa", textDecoration: "none" }}
+    >
+      Get GIWA ETH ↗
+    </a>
+    <a
+      href="https://docs.ammora.org/guides/launchpad"
+      target="_blank"
+      rel="noreferrer"
+      style={{ color: "#60a5fa", textDecoration: "none" }}
+    >
+      Docs ↗
+    </a>
+  </div>
+</footer>
 </div>
   );
 }
