@@ -850,6 +850,7 @@ export default function App() {
                     throw new Error("No se detectó MetaMask / proveedor de billetera.");
                   }
                   let txHash = "";
+                      let receipt = null;
                   if (tradeSide === "buy") {
                     const weiValue = parseEthAmount(tradeAmount);
                     const valueHex = "0x" + BigInt(weiValue).toString(16);
@@ -877,9 +878,9 @@ export default function App() {
     }],
   });
 }
-
+let receipt = null;
                                if (txHash) {
-               let receipt = null;
+               
                for (let i = 0; i < 15; i += 1) {
                  receipt = await provider.request({
                    method: "eth_getTransactionReceipt",
