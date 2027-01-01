@@ -876,6 +876,7 @@ export default function App() {
                       }));
 
                       setNotice(`Wallet conectada (${wallet.slice(0, 6)}...${wallet.slice(-4)}). Orden ${tradeSide.toUpperCase()} de ${tradeAmount} en ${selectedToken.name} enviada · tx: ${txHash ? txHash.slice(0, 10) + "..." : "sim"}`);
+                                        } catch (err) {
                       setNotice(err.message);
                     }
                   }}
