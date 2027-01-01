@@ -892,6 +892,9 @@ export default function App() {
                  throw new Error(`La transacción ${txHash.slice(0, 10)}... revirtió on-chain.`);
                }
              }
+                const blockNumberDec = receipt?.blockNumber
+                  ? parseInt(receipt.blockNumber, 16)
+                  : null;
 
                 const newRow = {
 
@@ -900,6 +903,8 @@ export default function App() {
                         amt: `${tradeAmount} ETH`,
                         weth: Number(tradeAmount || 0).toFixed(4),
                         w: `${wallet.slice(0, 6)}...${wallet.slice(-4)}`,
+                                    txHash,
+                  blockNumber: blockNumberDec,
                       };
                       setRecentTradesByToken((prev) => ({
                         ...prev,
