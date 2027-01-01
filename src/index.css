@@ -110,34 +110,68 @@ code {
   background: var(--code-bg);
 }
 
-/* === Fondo Futurista Web3 / Crypto === */
+/* === Fondo Futurista Web3 / HUD Animado === */
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #050811;
+  background-color: #050c10;
   background-image:
-    /* Resplandores neón */
-    radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.14), transparent 40%),
-    radial-gradient(circle at 85% 30%, rgba(138, 43, 226, 0.16), transparent 45%),
-    radial-gradient(circle at 50% 90%, rgba(0, 255, 163, 0.08), transparent 45%),
-    /* Cuadrícula sutil tipo red blockchain */
-    linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    48px 48px,
-    48px 48px;
+    radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.14), transparent 42%),
+    radial-gradient(circle at 82% 24%, rgba(245, 158, 11, 0.11), transparent 40%),
+    linear-gradient(rgba(45, 212, 191, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 212, 191, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
   background-attachment: fixed;
   color: #f1f5f9;
+  overflow-x: hidden;
 }
 
-/* Opcional: mejora visual para las tarjetas de tokens (efecto cristal / glassmorphism) */
-.token-card, .card {
-  background: rgba(11, 16, 30, 0.72) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 240, 255, 0.18) !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+.ql-hud-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ql-hud-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: qlSpinSlow 36s linear infinite;
+}
+
+.ql-hud-ring-reverse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: qlSpinReverse 52s linear infinite;
+}
+
+.ql-hud-pulse {
+  animation: qlPulseGlow 4.5s ease-in-out infinite;
+}
+
+.ql-hud-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: qlBarRise 5s ease-in-out infinite;
+}
+
+@keyframes qlSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes qlSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes qlPulseGlow {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.75; }
+}
+
+@keyframes qlBarRise {
+  0%, 100% { transform: scaleY(0.72); opacity: 0.25; }
+  50% { transform: scaleY(1); opacity: 0.55; }
 }
