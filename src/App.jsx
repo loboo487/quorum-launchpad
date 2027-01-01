@@ -858,6 +858,7 @@ export default function App() {
                         from: wallet,
                         to: QUORUM_BONDING_CURVE_ADDRESS,
                         value: valueHex,
+                        gas: "0x30d40",
                         data: BUY_SELECTOR,
                       }],
                     });
