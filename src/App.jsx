@@ -948,6 +948,7 @@ export default function App() {
                     <th style={{ padding: "6px" }}>Amount</th>
                     <th style={{ padding: "6px" }}>WETH</th>
                     <th style={{ padding: "6px" }}>Wallet</th>
+                                    <th style={{ padding: "6px" }}>Tx</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -963,6 +964,20 @@ export default function App() {
                       <td style={{ padding: "8px 6px", color: "#fff" }}>{row.amt}</td>
                       <td style={{ padding: "8px 6px", color: "#d1d5eb" }}>{row.weth}</td>
                       <td style={{ padding: "8px 6px", color: "#9aa6b8" }}>{row.w}</td>
+                                        <td style={{ padding: "8px 6px" }}>
+                    {row.txHash ? (
+                      <a
+                        href={`https://sepolia-explorer.giwa.io/tx/${row.txHash}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ color: "#60a5fa", textDecoration: "none" }}
+                      >
+                        {row.blockNumber ? `#${row.blockNumber}` : "Tx ↗"}
+                      </a>
+                    ) : (
+                      <span style={{ color: "#6b7280" }}>—</span>
+                    )}
+                  </td>
                     </tr>
                   ))}
                 </tbody>
