@@ -82,6 +82,60 @@ async function syncTradesToSupabase(tradesMap) {
     }).catch(() => {});
   }
 }
+function LaunchpadBackdrop() {
+  return (
+    <div className="ql-hud-bg" aria-hidden="true">
+      <svg
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        className="w-full h-full"
+        style={{ width: "100%", height: "100%" }}
+      >
+        {/* Anillo HUD superior derecho (estilo radar/token) */}
+        <g transform="translate(1230, 175)">
+          <circle
+            className="ql-hud-ring"
+            r="125"
+            fill="none"
+            stroke="rgba(45, 212, 191, 0.22)"
+            strokeWidth="1.5"
+            strokeDasharray="14 10 4 10"
+          />
+          <circle
+            className="ql-hud-ring-reverse"
+            r="88"
+            fill="none"
+            stroke="rgba(245, 158, 11, 0.2)"
+            strokeWidth="1"
+            strokeDasharray="6 14"
+          />
+        </g>
+
+        {/* Líneas de circuito y nodos */}
+        <g
+          className="ql-hud-pulse"
+          fill="none"
+          stroke="rgba(45, 212, 191, 0.25)"
+          strokeWidth="1.5"
+        >
+          <path d="M 0 260 H 150 L 210 320 H 330" />
+          <circle cx="330" cy="320" r="4" fill="rgba(45, 212, 191, 0.6)" />
+          <path d="M 1440 620 H 1260 L 1200 560 H 1090" />
+          <circle cx="1090" cy="560" r="4" fill="rgba(245, 158, 11, 0.65)" />
+        </g>
+
+        {/* Barras tipo gráfica crypto en la esquina inferior */}
+        <g transform="translate(1060, 650)">
+          <rect className="ql-hud-bar" x="0" y="90" width="22" height="110" rx="3" fill="rgba(45, 212, 191, 0.22)" />
+          <rect className="ql-hud-bar" x="34" y="60" width="22" height="140" rx="3" fill="rgba(45, 212, 191, 0.28)" style={{ animationDelay: "0.8s" }} />
+          <rect className="ql-hud-bar" x="68" y="30" width="22" height="170" rx="3" fill="rgba(245, 158, 11, 0.26)" style={{ animationDelay: "1.6s" }} />
+          <rect className="ql-hud-bar" x="102" y="0" width="22" height="200" rx="3" fill="rgba(245, 158, 11, 0.34)" style={{ animationDelay: "2.4s" }} />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 
 export default function App() {
   const [wallet, setWallet] = useState(null);
@@ -526,6 +580,7 @@ const renderTokenLogo = (token, size = 44) => {
 
   return (
     <div style={styles.page}>
+     <LaunchpadBackdrop /> 
       <header style={styles.nav}>
         <button
   type="button"
