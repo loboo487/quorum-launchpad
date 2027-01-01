@@ -11,7 +11,8 @@ import {
 import QuickLaunchForm from "./QuickLaunchForm";
 const QUORUM_FACTORY_ADDRESS = "0xD348b34560D4EdE4eA947adCa4DdE16E84BF4E4e";
 const QUORUM_BONDING_CURVE_ADDRESS = "0xFc0200C243E1f778FB61A71846b041bf8AdB2741";
-const BUY_SELECTOR = "0xd0671d3b";
+const BUY_SELECTOR = "0xa6f2ae3a";
+
 
 
 
@@ -863,7 +864,21 @@ export default function App() {
                       }],
                     });
                   }
-                  const newRow = {
+                               if (txHash) {
+               let receipt = null;
+               for (let i = 0; i < 15; i += 1) {
+                 receipt = await provider.request({
+                   method: "eth_getTransactionReceipt",
+                   params: [txHash],
+                 });
+                 if (receipt) break;
+                 await new Promise((r) => setTimeout(r, 1500));
+               }
+               if (!receipt || receipt.status !== "0x1") {
+                 throw new Error(`La transacción ${txHash.slice(0, 10)}... revirtió on-chain.`);
+               }
+             }
+
 
                         id: Date.now(),
                         side: tradeSide === "buy" ? "Buy" : "Sell",
