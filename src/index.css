@@ -129,9 +129,17 @@ body {
 .ql-hud-bg {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100dvh;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+}
+
+.ql-hud-bg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .ql-hud-ring {
@@ -153,25 +161,33 @@ body {
 .ql-hud-bar {
   transform-box: fill-box;
   transform-origin: bottom;
-  animation: qlBarRise 5s ease-in-out infinite;
+  animation: qlBarRise 3.2s ease-in-out infinite;
 }
 
 @keyframes qlSpinSlow {
-  from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
 @keyframes qlSpinReverse {
-  from { transform: rotate(360deg); }
-  to { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
 }
 
 @keyframes qlPulseGlow {
-  0%, 100% { opacity: 0.28; }
-  50% { opacity: 0.75; }
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
 }
 
 @keyframes qlBarRise {
-  0%, 100% { transform: scaleY(0.72); opacity: 0.25; }
-  50% { transform: scaleY(1); opacity: 0.55; }
+  0%, 100% { transform: scaleY(0.75); }
+  50% { transform: scaleY(1); }
+}
+
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
+  .ql-hud-bg svg {
+    transform: scale(1.35);
+    transform-origin: center center;
+  }
 }
