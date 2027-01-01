@@ -53,7 +53,35 @@ const INITIAL_TOKENS = [
 export default function App() {
   const [wallet, setWallet] = useState(null);
   const [tab, setTab] = useState("explore");
-  const [tokens, setTokens] = useState(INITIAL_TOKENS);
+  const [tokens, setTokens] = useState(() => {
+  try {
+    const raw = localStorage.getItem("quorum_launched_tokens_v1");
+    if (!raw) return INITIAL_TOKENS;
+    const saved = JSON.parse(raw);
+    if (!Array.isArray(saved) || saved.length === 0) return INITIAL_TOKENS;
+
+    const cleanSaved = saved
+      .filter((t) => t && t.id && t.name)
+      .map((t) => ({
+        ...t,
+        logo: "",
+        image:
+          typeof t.image === "string" &&
+          (t.image.startsWith("data:image/") ||
+            t.image.startsWith("https://") ||
+            t.image.startsWith("http://")) &&
+          t.image.length < 250000
+            ? t.image
+            : t.emoji || "🪙",
+      }));
+
+    const savedIds = new Set(cleanSaved.map((t) => t.id));
+    return [...cleanSaved, ...INITIAL_TOKENS.filter((t) => !savedIds.has(t.id))];
+  } catch {
+    return INITIAL_TOKENS;
+  }
+});
+
   const [selectedToken, setSelectedToken] = useState(null);
   const [notice, setNotice] = useState("");
     const [giwaInfo, setGiwaInfo] = useState(null);
@@ -64,6 +92,21 @@ export default function App() {
   const [tradeAmount, setTradeAmount] = useState("0.001");
   const [chartRange, setChartRange] = useState("1h");
   const [recentTradesByToken, setRecentTradesByToken] = useState({});
+useEffect(() => {
+  try {
+    const compact = tokens.slice(0, 50).map((t) => ({
+      ...t,
+      logo: "",
+      image:
+        typeof t?.image === "string" && t.image.length > 250000
+          ? t?.emoji || "🪙"
+          : t?.image,
+    }));
+    localStorage.setItem("quorum_launched_tokens_v1", JSON.stringify(compact));
+  } catch {
+    // Ignorar si el navegador bloquea storage o excede cuota
+  }
+}, [tokens]);
 
 
 
