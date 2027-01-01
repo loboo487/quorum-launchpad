@@ -145,23 +145,23 @@ body {
 .ql-hud-ring {
   transform-box: fill-box;
   transform-origin: center;
-  animation: qlSpinSlow 36s linear infinite;
+  animation: qlSpinSlow 36s linear infinite !important;
 }
 
 .ql-hud-ring-reverse {
   transform-box: fill-box;
   transform-origin: center;
-  animation: qlSpinReverse 52s linear infinite;
+  animation: qlSpinReverse 52s linear infinite !important;
 }
 
 .ql-hud-pulse {
-  animation: qlPulseGlow 4.5s ease-in-out infinite;
+  animation: qlPulseGlow 4.5s ease-in-out infinite !important;
 }
 
 .ql-hud-bar {
   transform-box: fill-box;
   transform-origin: bottom;
-  animation: qlBarRise 3.2s ease-in-out infinite;
+  animation: qlBarRise 3.2s ease-in-out infinite !important;
 }
 
 @keyframes qlSpinSlow {
