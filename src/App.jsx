@@ -981,7 +981,7 @@ export default function App() {
                 <tbody>
                                  {[
                   ...(recentTradesByToken[selectedToken.id] || []),
-                  { side: "Buy", amt: "247,141", weth: "0.0010", w: "0x8e41...2bc0" },
+                  { side: "Buy", amt: "247,141", weth: "0.0010", w: "0x7D54...3193", txHash: "0x0cf7abe5e0f5e5e78c9fa0f982130a13e7dec981967a03dc92c9611718ac3dca" },
                   { side: "Sell", amt: "10,000", weth: "0.0004", w: "0x3a92...1f10" },
                   { side: "Buy", amt: "732,565", weth: "0.0030", w: "0x9c12...4e81" },
                 ].map((row, idx) => (
