@@ -386,15 +386,15 @@ const renderTokenLogo = (token, size = 44) => {
       fontSize: "14px",
     },
     container: {
-      maxWidth: "1080px",
-      margin: "0 auto",
-      padding: "32px 20px 60px",
+                maxWidth: "1440px",
+          margin: "0 auto",
+          padding: "28px 32px 60px",
     },
     grid: {
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))",
-      gap: "18px",
-      marginTop: "20px",
+                display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+          gap: "16px",
+          marginTop: "20px",
     },
     card: {
        background: "rgba(17, 23, 34, 0.76)",
