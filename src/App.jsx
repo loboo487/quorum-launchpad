@@ -863,7 +863,21 @@ export default function App() {
                         data: BUY_SELECTOR,
                       }],
                     });
-                  }
+                  } else {
+  const weiAmount = parseEthAmount(tradeAmount);
+  const amountHex = BigInt(weiAmount).toString(16).padStart(64, "0");
+  const SELL_SELECTOR = "0xe4849b32";
+  txHash = await provider.request({
+    method: "eth_sendTransaction",
+    params: [{
+      from: wallet,
+      to: QUORUM_BONDING_CURVE_ADDRESS,
+      gas: "0x30d40",
+      data: SELL_SELECTOR + amountHex,
+    }],
+  });
+}
+
                                if (txHash) {
                let receipt = null;
                for (let i = 0; i < 15; i += 1) {
