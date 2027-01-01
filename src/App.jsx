@@ -862,6 +862,7 @@ export default function App() {
                       }],
                     });
                   }
+                  const newRow = {
 
                         id: Date.now(),
                         side: tradeSide === "buy" ? "Buy" : "Sell",
