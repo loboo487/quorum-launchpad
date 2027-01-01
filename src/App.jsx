@@ -128,6 +128,60 @@ useEffect(() => {
     // Ignorar si el navegador bloquea storage
   }
 }, [recentTradesByToken]);
+const renderTokenLogo = (token, size = 44) => {
+  const img = token?.image;
+  const hasValidImage =
+    typeof img === "string" &&
+    (img.startsWith("https://") ||
+      img.startsWith("http://") ||
+      img.startsWith("data:image/")) &&
+    img.length < 250000;
+
+  if (hasValidImage) {
+    return (
+      <img
+        src={img}
+        alt={token?.ticker || token?.name || "Token"}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          borderRadius: "10px",
+          display: "block",
+        }}
+        onError={(e) => {
+          e.currentTarget.style.display = "none";
+        }}
+      />
+    );
+  }
+
+  const cleanLabel = String(token?.ticker || token?.name || "Q")
+    .replace(/^\$+/, "")
+    .trim()
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <span
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontWeight: 800,
+        fontSize: size <= 36 ? "13px" : "15px",
+        letterSpacing: "0.02em",
+        color: "#ffffff",
+        background: "linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%)",
+        borderRadius: "10px",
+      }}
+    >
+      {cleanLabel || "Q"}
+    </span>
+  );
+};
 
 
 
