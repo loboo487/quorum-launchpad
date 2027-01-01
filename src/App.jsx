@@ -1021,7 +1021,7 @@ export default function App() {
               >
                 ✕
               </button>         
-    </div>
+    
           <footer
         style={{
           marginTop: "24px",
