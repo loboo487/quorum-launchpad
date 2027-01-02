@@ -87,7 +87,7 @@ function LaunchpadBackdrop() {
     <div className="ql-hud-bg" aria-hidden="true">
       <svg
         viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio="xMidYMid meet"
         className="w-full h-full"
         style={{ width: "100%", height: "100%" }}
       >
