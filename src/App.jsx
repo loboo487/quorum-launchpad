@@ -92,7 +92,7 @@ function LaunchpadBackdrop() {
         style={{ width: "100%", height: "100%" }}
       >
         {/* Anillo HUD superior derecho (estilo radar/token) */}
-        <g transform="translate(1230, 175)">
+       <g className="ql-hud-gear" transform="translate(1230, 175)">
           <circle
             className="ql-hud-ring"
             r="125"
@@ -125,7 +125,7 @@ function LaunchpadBackdrop() {
         </g>
 
         {/* Barras tipo gráfica crypto en la esquina inferior */}
-        <g transform="translate(1060, 650)">
+        <g className="ql-hud-bars" transform="translate(1060, 650)">
           <rect className="ql-hud-bar" x="0" y="90" width="22" height="110" rx="3" fill="rgba(45, 212, 191, 0.22)" />
           <rect className="ql-hud-bar" x="34" y="60" width="22" height="140" rx="3" fill="rgba(45, 212, 191, 0.28)" style={{ animationDelay: "0.8s" }} />
           <rect className="ql-hud-bar" x="68" y="30" width="22" height="170" rx="3" fill="rgba(245, 158, 11, 0.26)" style={{ animationDelay: "1.6s" }} />
