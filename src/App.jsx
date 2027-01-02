@@ -87,17 +87,28 @@ function LaunchpadBackdrop() {
     <div className="ql-hud-bg" aria-hidden="true">
       <svg
         viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid meet"
+        preserveAspectRatio="xMidYMid slice"
         className="w-full h-full"
         style={{ width: "100%", height: "100%" }}
       >
-        {/* Anillo HUD superior derecho (estilo radar/token) */}
-       <g className="ql-hud-gear" transform="translate(1230, 175)">
+        <defs>
+          <radialGradient id="qlHeroGlow" cx="50%" cy="18%" r="45%">
+            <stop offset="0%" stopColor="rgba(45, 212, 191, 0.16)" />
+            <stop offset="55%" stopColor="rgba(139, 92, 246, 0.06)" />
+            <stop offset="100%" stopColor="rgba(0, 0, 0, 0)" />
+          </radialGradient>
+        </defs>
+
+        {/* Resplandor ambiental */}
+        <rect x="0" y="0" width="1440" height="900" fill="url(#qlHeroGlow)" />
+
+        {/* Anillo HUD superior derecho */}
+        <g transform="translate(1230, 175)">
           <circle
             className="ql-hud-ring"
             r="125"
             fill="none"
-            stroke="rgba(45, 212, 191, 0.22)"
+            stroke="rgba(45, 212, 191, 0.24)"
             strokeWidth="1.5"
             strokeDasharray="14 10 4 10"
           />
@@ -106,35 +117,63 @@ function LaunchpadBackdrop() {
             r="88"
             fill="none"
             stroke="rgba(245, 158, 11, 0.2)"
-            strokeWidth="1"
-            strokeDasharray="6 14"
+            strokeWidth="1.2"
+            strokeDasharray="8 12"
           />
+          <circle className="ql-hud-pulse" r="5" fill="rgba(45, 212, 191, 0.65)" />
         </g>
 
-        {/* Líneas de circuito y nodos */}
-        <g
-          className="ql-hud-pulse"
-          fill="none"
-          stroke="rgba(45, 212, 191, 0.25)"
-          strokeWidth="1.5"
-        >
-          <path d="M 0 260 H 150 L 210 320 H 330" />
-          <circle cx="330" cy="320" r="4" fill="rgba(45, 212, 191, 0.6)" />
-          <path d="M 1440 620 H 1260 L 1200 560 H 1090" />
-          <circle cx="1090" cy="560" r="4" fill="rgba(245, 158, 11, 0.65)" />
+        {/* HUD secundario inferior izquierdo (balancea la pantalla) */}
+        <g transform="translate(185, 735)">
+          <circle
+            className="ql-hud-ring-reverse"
+            r="74"
+            fill="none"
+            stroke="rgba(45, 212, 191, 0.18)"
+            strokeWidth="1.2"
+            strokeDasharray="10 12"
+          />
+          <line x1="-96" y1="0" x2="-52" y2="0" stroke="rgba(45, 212, 191, 0.22)" strokeWidth="1" />
+          <line x1="52" y1="0" x2="96" y2="0" stroke="rgba(45, 212, 191, 0.22)" strokeWidth="1" />
+          <circle className="ql-hud-pulse" r="4" fill="rgba(245, 158, 11, 0.6)" />
         </g>
 
-        {/* Barras tipo gráfica crypto en la esquina inferior */}
-        <g className="ql-hud-bars" transform="translate(1060, 650)">
-          <rect className="ql-hud-bar" x="0" y="90" width="22" height="110" rx="3" fill="rgba(45, 212, 191, 0.22)" />
-          <rect className="ql-hud-bar" x="34" y="60" width="22" height="140" rx="3" fill="rgba(45, 212, 191, 0.28)" style={{ animationDelay: "0.8s" }} />
-          <rect className="ql-hud-bar" x="68" y="30" width="22" height="170" rx="3" fill="rgba(245, 158, 11, 0.26)" style={{ animationDelay: "1.6s" }} />
-          <rect className="ql-hud-bar" x="102" y="0" width="22" height="200" rx="3" fill="rgba(245, 158, 11, 0.34)" style={{ animationDelay: "2.4s" }} />
+        {/* Trazos de telemetría y nodos */}
+        <g fill="none" strokeLinecap="round">
+          <path d="M 0 260 H 150 L 210 320 H 330" stroke="rgba(45, 212, 191, 0.18)" strokeWidth="1.2" />
+          <circle className="ql-hud-pulse" cx="330" cy="320" r="4" fill="rgba(45, 212, 191, 0.65)" />
+          <path d="M 1440 620 H 1260 L 1200 560 H 1090" stroke="rgba(245, 158, 11, 0.18)" strokeWidth="1.2" />
+          <circle className="ql-hud-pulse" cx="1090" cy="560" r="4" fill="rgba(245, 158, 11, 0.65)" />
+        </g>
+
+        {/* Barras tipo gráfica crypto en la esquina inferior derecha */}
+        <g transform="translate(1060, 650)">
+          <line x1="-10" y1="205" x2="155" y2="205" stroke="rgba(45, 212, 191, 0.25)" strokeWidth="1.2" />
+          <rect className="ql-hud-bar" x="0" y="90" width="22" height="110" rx="3" fill="rgba(45, 212, 191, 0.26)" />
+          <rect className="ql-hud-bar" x="34" y="60" width="22" height="140" rx="3" fill="rgba(45, 212, 191, 0.32)" style={{ animationDelay: "0.8s" }} />
+          <rect className="ql-hud-bar" x="68" y="30" width="22" height="170" rx="3" fill="rgba(245, 158, 11, 0.32)" style={{ animationDelay: "1.6s" }} />
+          <rect className="ql-hud-bar" x="102" y="0" width="22" height="200" rx="3" fill="rgba(245, 158, 11, 0.42)" style={{ animationDelay: "2.4s" }} />
+        </g>
+
+        {/* Grupo compacto visible en pantallas estrechas (móvil) */}
+        <g className="ql-hud-mobile-cluster" transform="translate(720, 460)">
+          <circle
+            className="ql-hud-ring"
+            r="58"
+            fill="none"
+            stroke="rgba(45, 212, 191, 0.25)"
+            strokeWidth="1.4"
+            strokeDasharray="9 8"
+          />
+          <rect className="ql-hud-bar" x="-42" y="10" width="14" height="42" rx="2" fill="rgba(45, 212, 191, 0.35)" />
+          <rect className="ql-hud-bar" x="-18" y="-4" width="14" height="56" rx="2" fill="rgba(45, 212, 191, 0.42)" style={{ animationDelay: "0.7s" }} />
+          <rect className="ql-hud-bar" x="6" y="-20" width="14" height="72" rx="2" fill="rgba(245, 158, 11, 0.45)" style={{ animationDelay: "1.4s" }} />
         </g>
       </svg>
     </div>
   );
 }
+
 
 
 export default function App() {
