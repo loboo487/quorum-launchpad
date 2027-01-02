@@ -222,12 +222,7 @@ body {
     transform-origin: center center !important;
   }
 }
-  .ql-hud-bg svg {
-    transform: scale(1.05) !important;
-    transform-origin: center center !important;
-  }
-}
-
+  
 .ql-hud-mobile-cluster {
   display: none;
 }
