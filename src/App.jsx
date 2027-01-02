@@ -102,41 +102,43 @@ function LaunchpadBackdrop() {
         {/* Resplandor ambiental */}
         <rect x="0" y="0" width="1440" height="900" fill="url(#qlHeroGlow)" />
 
-        {/* Anillo HUD superior derecho */}
-        <g transform="translate(1230, 175)">
-          <circle
-            className="ql-hud-ring"
-            r="125"
-            fill="none"
-            stroke="rgba(45, 212, 191, 0.24)"
-            strokeWidth="1.5"
-            strokeDasharray="14 10 4 10"
-          />
-          <circle
-            className="ql-hud-ring-reverse"
-            r="88"
-            fill="none"
-            stroke="rgba(245, 158, 11, 0.2)"
-            strokeWidth="1.2"
-            strokeDasharray="8 12"
-          />
-          <circle className="ql-hud-pulse" r="5" fill="rgba(45, 212, 191, 0.65)" />
-        </g>
+              {/* Anillo HUD superior derecho */}
+      <g transform="translate(1230, 175)">
+        <circle
+          className="ql-hud-ring"
+          r="125"
+          fill="none"
+          stroke="rgba(45, 212, 191, 0.55)"
+          strokeWidth="2.2"
+          strokeDasharray="14 10 4 10"
+        />
+        <circle
+          className="ql-hud-ring-reverse"
+          r="88"
+          fill="none"
+          stroke="rgba(245, 158, 11, 0.48)"
+          strokeWidth="1.8"
+          strokeDasharray="8 12"
+        />
+        <circle className="ql-hud-pulse" r="6" fill="rgba(45, 212, 191, 0.85)" />
+      </g>
 
-        {/* HUD secundario inferior izquierdo (balancea la pantalla) */}
-        <g transform="translate(185, 735)">
-          <circle
-            className="ql-hud-ring-reverse"
-            r="74"
-            fill="none"
-            stroke="rgba(45, 212, 191, 0.18)"
-            strokeWidth="1.2"
-            strokeDasharray="10 12"
-          />
-          <line x1="-96" y1="0" x2="-52" y2="0" stroke="rgba(45, 212, 191, 0.22)" strokeWidth="1" />
-          <line x1="52" y1="0" x2="96" y2="0" stroke="rgba(45, 212, 191, 0.22)" strokeWidth="1" />
-          <circle className="ql-hud-pulse" r="4" fill="rgba(245, 158, 11, 0.6)" />
-        </g>
+
+              {/* HUD secundario inferior izquierdo (balancea la pantalla) */}
+      <g transform="translate(185, 735)">
+        <circle
+          className="ql-hud-ring-reverse"
+          r="74"
+          fill="none"
+          stroke="rgba(45, 212, 191, 0.45)"
+          strokeWidth="1.8"
+          strokeDasharray="10 12"
+        />
+        <line x1="-96" y1="0" x2="-52" y2="0" stroke="rgba(45, 212, 191, 0.5)" strokeWidth="1.4" />
+        <line x1="52" y1="0" x2="96" y2="0" stroke="rgba(45, 212, 191, 0.5)" strokeWidth="1.4" />
+        <circle className="ql-hud-pulse" r="5" fill="rgba(245, 158, 11, 0.85)" />
+      </g>
+
 
         {/* Trazos de telemetría y nodos */}
         <g fill="none" strokeLinecap="round">
